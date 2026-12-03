@@ -14,9 +14,9 @@ export async function FeaturedStudios({
 
   return (
     <section
-      id="explore"
+      id="featured-studios"
       className={cn(
-        "rounded-[20px] border border-zinc-900/5 bg-[#f7f5f0] px-4 py-8 sm:rounded-[24px] sm:px-6 sm:py-10 md:rounded-[28px] md:px-8 md:py-12 dark:border-white/10 dark:bg-zinc-950",
+        "scroll-mt-20 rounded-[20px] border border-zinc-900/5 bg-[#f7f5f0] px-4 py-8 sm:rounded-[24px] sm:px-6 sm:py-10 md:rounded-[28px] md:px-8 md:py-12 dark:border-white/10 dark:bg-zinc-950",
         className
       )}
       aria-labelledby="featured-studios-heading"
@@ -33,13 +33,6 @@ export async function FeaturedStudios({
             Creative spaces recently published by their hosts.
           </p>
         </div>
-        <Link
-          href="/studios"
-          className="inline-flex items-center gap-1.5 text-sm font-medium text-zinc-700 transition-colors hover:text-zinc-950 dark:text-zinc-300 dark:hover:text-white"
-        >
-          View all
-          <ArrowRight className="size-4" aria-hidden />
-        </Link>
       </div>
 
       {studios.length > 0 ? (
@@ -64,6 +57,16 @@ export async function FeaturedStudios({
           </Link>
         </div>
       )}
+
+      <div className="mt-7 flex justify-center sm:mt-9">
+        <Link
+          href="/studios"
+          className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-[#1b3a2b] px-7 py-3 text-base font-semibold text-[#f7f5f0] transition-colors hover:bg-[#1b3a2b]/90 sm:min-h-14 sm:w-auto sm:min-w-64 sm:px-9"
+        >
+          View All Studios
+          <ArrowRight className="size-5" aria-hidden />
+        </Link>
+      </div>
     </section>
   )
 }

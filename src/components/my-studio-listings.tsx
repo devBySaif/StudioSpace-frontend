@@ -5,20 +5,26 @@ import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { useState } from "react"
 
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog"
+import { toast } from "@/components/ui/toast"
 import type { Studio } from "@/lib/studios"
 
 export function MyStudioListings({ studios }: { studios: Studio[] }) {
   const router = useRouter()
   const [deletingId, setDeletingId] = useState<string | null>(null)
-  const [notice, setNotice] = useState("")
+  const [studioToDelete, setStudioToDelete] = useState<Studio | null>(null)
 
   async function deleteStudio(studio: Studio) {
-    if (!window.confirm(`Delete "${studio.title}"? This cannot be undone.`)) {
-      return
-    }
-
     setDeletingId(studio.id)
-    setNotice("")
     try {
       const response = await fetch(`/api/studios/${encodeURIComponent(studio.id)}`, {
         method: "DELETE",
@@ -26,13 +32,27 @@ export function MyStudioListings({ studios }: { studios: Studio[] }) {
       const result = (await response.json()) as { error?: string }
 
       if (!response.ok) {
-        setNotice(result.error ?? "Unable to delete this studio.")
+        toast.add({
+          type: "error",
+          title: "Studio delete failed",
+          description: result.error ?? "Unable to delete this studio.",
+        })
         return
       }
 
+      toast.add({
+        type: "success",
+        title: "Studio deleted",
+        description: `"${studio.title}" has been removed.`,
+      })
+      setStudioToDelete(null)
       router.refresh()
     } catch {
-      setNotice("Could not reach the server. Please try again.")
+      toast.add({
+        type: "error",
+        title: "Studio delete failed",
+        description: "Could not reach the server. Please try again.",
+      })
     } finally {
       setDeletingId(null)
     }
@@ -49,15 +69,6 @@ export function MyStudioListings({ studios }: { studios: Studio[] }) {
           Add New Studio
         </Link>
       </div>
-
-      {notice && (
-        <p
-          role="alert"
-          className="mb-4 rounded-lg bg-red-50 px-4 py-3 text-sm text-red-800"
-        >
-          {notice}
-        </p>
-      )}
 
       {studios.length === 0 ? (
         <div className="rounded-xl border border-dashed border-zinc-300 bg-white px-5 py-12 text-center">
@@ -181,6 +192,39 @@ export function MyStudioListings({ studios }: { studios: Studio[] }) {
           </div>
         </>
       )}
+
+      <AlertDialog
+        open={studioToDelete !== null}
+        onOpenChange={(open) => {
+          if (!open && deletingId === null) setStudioToDelete(null)
+        }}
+      >
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Delete this studio?</AlertDialogTitle>
+            <AlertDialogDescription>
+              {studioToDelete
+                ? `"${studioToDelete.title}" will be permanently removed. This action cannot be undone.`
+                : "This studio will be permanently removed."}
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={deletingId !== null}>
+              Keep Studio
+            </AlertDialogCancel>
+            <AlertDialogAction
+              type="button"
+              disabled={!studioToDelete || deletingId !== null}
+              onClick={() => {
+                if (studioToDelete) void deleteStudio(studioToDelete)
+              }}
+              className="bg-red-600 text-white hover:bg-red-700"
+            >
+              {deletingId !== null ? "Deleting..." : "Delete Studio"}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   )
 }

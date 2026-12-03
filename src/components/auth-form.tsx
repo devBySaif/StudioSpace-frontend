@@ -12,86 +12,180 @@ import {
   Mail,
   UserRound,
 } from "lucide-react"
+import { z } from "zod"
 
+import { toast } from "@/components/ui/toast"
 import { authClient } from "@/lib/auth-client"
 
 type AuthFormProps = {
   mode: "login" | "register"
-  callbackURL?: string
-}
-
-function getSafeCallbackURL(callbackURL?: string) {
-  if (!callbackURL) return "/dashboard"
-
-  try {
-    const target = new URL(callbackURL, window.location.origin)
-    if (target.origin !== window.location.origin) return "/dashboard"
-    return `${target.pathname}${target.search}${target.hash}`
-  } catch {
-    return "/dashboard"
-  }
 }
 
 const fieldClassName =
   "h-12 w-full min-w-0 rounded-xl border-zinc-200 bg-white pl-12 text-base shadow-none placeholder:text-zinc-400 focus-visible:border-[#193c30] focus-visible:ring-[#193c30]/20 dark:border-zinc-800 dark:bg-zinc-900 dark:placeholder:text-zinc-500"
 
-export function AuthForm({ mode, callbackURL }: AuthFormProps) {
+const passwordSchema = z
+  .string()
+  .min(6, "Password must be at least 6 characters.")
+  .regex(/[A-Z]/, "Include at least one uppercase letter (A–Z).")
+  .regex(/[a-z]/, "Include at least one lowercase letter (a–z).")
+
+const emailSchema = z
+  .string()
+  .trim()
+  .min(1, "Email is required.")
+  .email("Enter a valid email address.")
+
+const credentialsSchema = z.object({
+  email: emailSchema,
+  password: z.string().min(1, "Password is required."),
+})
+
+const loginSchema = credentialsSchema
+
+const registrationSchema = credentialsSchema.extend({
+  name: z
+    .string()
+    .trim()
+    .min(2, "Name must be at least 2 characters.")
+    .max(80, "Name must be 80 characters or fewer."),
+  password: passwordSchema,
+})
+
+type AuthField = "name" | "email" | "password"
+type AuthFieldErrors = Partial<Record<AuthField, string>>
+
+export function AuthForm({ mode }: AuthFormProps) {
   const isRegister = mode === "register"
   const router = useRouter()
   const [passwordVisible, setPasswordVisible] = React.useState(false)
   const [password, setPassword] = React.useState("")
-  const [notice, setNotice] = React.useState("")
+  const [fieldErrors, setFieldErrors] = React.useState<AuthFieldErrors>({})
   const [isSubmitting, setIsSubmitting] = React.useState(false)
 
   const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault()
-    setNotice("")
-    setIsSubmitting(true)
 
     const formData = new FormData(event.currentTarget)
-    const redirectTo = getSafeCallbackURL(callbackURL)
+    const name = String(formData.get("name") ?? "")
     const email = String(formData.get("email") ?? "")
+    const values = { name, email, password }
+    const validation = isRegister
+      ? registrationSchema.safeParse(values)
+      : loginSchema.safeParse({ email, password })
+
+    if (!validation.success) {
+      const nextErrors: AuthFieldErrors = {}
+      for (const issue of validation.error.issues) {
+        const field = issue.path[0]
+        if (
+          (field === "name" || field === "email" || field === "password") &&
+          !nextErrors[field]
+        ) {
+          nextErrors[field] = issue.message
+        }
+      }
+      setFieldErrors(nextErrors)
+      return
+    }
+
+    setFieldErrors({})
+    setIsSubmitting(true)
+    const validatedEmail = validation.data.email
+    const validatedPassword = validation.data.password
 
     try {
       const result = isRegister
         ? await authClient.signUp.email({
-            name: String(formData.get("name") ?? ""),
-            email,
-            password,
-            callbackURL: redirectTo,
+            name: name.trim(),
+            email: validatedEmail,
+            password: validatedPassword,
+            callbackURL: "/login",
             ...(formData.get("photoUrl")
               ? { image: String(formData.get("photoUrl")) }
               : {}),
           })
         : await authClient.signIn.email({
-            email,
-            password,
-            callbackURL: redirectTo,
+            email: validatedEmail,
+            password: validatedPassword,
+            callbackURL: "/",
           })
 
       if (result.error) {
-        setNotice(result.error.message ?? "Authentication failed.")
+        toast.add({
+          type: "error",
+          title: isRegister ? "Registration failed" : "Login failed",
+          description: result.error.message ?? "Please try again.",
+        })
         return
       }
 
-      router.replace(redirectTo)
+      toast.add({
+        type: "success",
+        title: isRegister ? "Account created" : "Welcome back",
+        description: isRegister
+          ? "Please log in with your new credentials."
+          : "You are now signed in.",
+      })
+      router.replace(isRegister ? "/login" : "/")
       router.refresh()
     } catch (error) {
-      setNotice(
-        error instanceof Error
-          ? error.message
-          : "Authentication failed. Please try again."
-      )
+      toast.add({
+        type: "error",
+        title: isRegister ? "Registration failed" : "Login failed",
+        description:
+          error instanceof Error
+            ? error.message
+            : "Please try again.",
+      })
     } finally {
       setIsSubmitting(false)
     }
   }
 
-  const hasMinLength = password.length >= 8
+  const handleGoogleSignIn = async () => {
+    setIsSubmitting(true)
+
+    try {
+      const { error } = await authClient.signIn.social({
+        provider: "google",
+        callbackURL: "/",
+      })
+
+      if (error) {
+        toast.add({
+          type: "error",
+          title: "Google sign-in failed",
+          description: error.message ?? "Please try again.",
+        })
+      }
+    } catch (error) {
+      toast.add({
+        type: "error",
+        title: "Google sign-in failed",
+        description:
+          error instanceof Error ? error.message : "Please try again.",
+      })
+    } finally {
+      setIsSubmitting(false)
+    }
+  }
+
+  const hasMinLength = password.length >= 6
+  const hasUppercase = /[A-Z]/.test(password)
+  const hasLowercase = /[a-z]/.test(password)
+
+  function clearFieldError(field: AuthField) {
+    setFieldErrors((current) => ({ ...current, [field]: undefined }))
+  }
+
+  function requirementClass(isMet: boolean) {
+    return `size-3.5 ${isMet ? "text-emerald-600 dark:text-emerald-400" : "text-zinc-400"}`
+  }
 
   return (
     <>
-      <form className="space-y-3" onSubmit={handleSubmit}>
+      <form className="space-y-3" onSubmit={handleSubmit} noValidate>
         {isRegister && (
           <div className="space-y-1">
             <label
@@ -111,10 +205,17 @@ export function AuthForm({ mode, callbackURL }: AuthFormProps) {
                 type="text"
                 autoComplete="name"
                 placeholder="Maya Lin"
-                required
-                className={fieldClassName}
+                aria-invalid={Boolean(fieldErrors.name)}
+                aria-describedby={fieldErrors.name ? "name-error" : undefined}
+                onChange={() => clearFieldError("name")}
+                className={`${fieldClassName} ${fieldErrors.name ? "border-red-500 focus-visible:border-red-500 focus-visible:ring-red-500/20" : ""}`}
               />
             </div>
+            {fieldErrors.name && (
+              <p id="name-error" role="alert" className="text-sm text-red-600">
+                {fieldErrors.name}
+              </p>
+            )}
           </div>
         )}
 
@@ -138,10 +239,17 @@ export function AuthForm({ mode, callbackURL }: AuthFormProps) {
               placeholder={
                 isRegister ? "maya@studiospace.io" : "producer@studiospace.io"
               }
-              required
-              className={fieldClassName}
+              aria-invalid={Boolean(fieldErrors.email)}
+              aria-describedby={fieldErrors.email ? "email-error" : undefined}
+              onChange={() => clearFieldError("email")}
+              className={`${fieldClassName} ${fieldErrors.email ? "border-red-500 focus-visible:border-red-500 focus-visible:ring-red-500/20" : ""}`}
             />
           </div>
+          {fieldErrors.email && (
+            <p id="email-error" role="alert" className="text-sm text-red-600">
+              {fieldErrors.email}
+            </p>
+          )}
         </div>
 
         {isRegister && (
@@ -180,9 +288,13 @@ export function AuthForm({ mode, callbackURL }: AuthFormProps) {
             {!isRegister && (
               <button
                 type="button"
-                onClick={() =>
-                  setNotice("Password reset is not connected yet.")
-                }
+                  onClick={() =>
+                    toast.add({
+                      type: "info",
+                      title: "Password reset unavailable",
+                      description: "Password reset is not connected yet.",
+                    })
+                  }
                 className="text-sm font-medium text-[#193c30] hover:underline dark:text-[#d9e3cb]"
               >
                 Forgot Password?
@@ -202,11 +314,20 @@ export function AuthForm({ mode, callbackURL }: AuthFormProps) {
               placeholder={
                 isRegister ? "Create a strong password" : "Enter your password"
               }
-              minLength={8}
-              required
+              aria-invalid={Boolean(fieldErrors.password)}
+              aria-describedby={
+                fieldErrors.password
+                  ? "password-error"
+                  : isRegister
+                    ? "password-requirements"
+                    : undefined
+              }
               value={password}
-              onChange={(event) => setPassword(event.target.value)}
-              className={`${fieldClassName} pr-10`}
+              onChange={(event) => {
+                setPassword(event.target.value)
+                clearFieldError("password")
+              }}
+              className={`${fieldClassName} pr-10 ${fieldErrors.password ? "border-red-500 focus-visible:border-red-500 focus-visible:ring-red-500/20" : ""}`}
             />
             <button
               type="button"
@@ -222,18 +343,40 @@ export function AuthForm({ mode, callbackURL }: AuthFormProps) {
             </button>
           </div>
 
+          {fieldErrors.password && (
+            <p
+              id="password-error"
+              role="alert"
+              className="text-sm text-red-600"
+            >
+              {fieldErrors.password}
+            </p>
+          )}
           {isRegister && (
-            <ul className="space-y-1 pt-1 text-xs text-zinc-500 dark:text-zinc-400">
+            <ul
+              id="password-requirements"
+              className="space-y-1 pt-1 text-xs text-zinc-500 dark:text-zinc-400"
+            >
               <li className="flex items-center gap-1.5">
                 <Check
-                  className={`size-3.5 ${
-                    hasMinLength
-                      ? "text-emerald-600 dark:text-emerald-400"
-                      : "text-zinc-400"
-                  }`}
+                  className={requirementClass(hasUppercase)}
                   aria-hidden
                 />
-                At least 8 characters
+                At least one uppercase letter (A–Z)
+              </li>
+              <li className="flex items-center gap-1.5">
+                <Check
+                  className={requirementClass(hasLowercase)}
+                  aria-hidden
+                />
+                At least one lowercase letter (a–z)
+              </li>
+              <li className="flex items-center gap-1.5">
+                <Check
+                  className={requirementClass(hasMinLength)}
+                  aria-hidden
+                />
+                At least 6 characters
               </li>
             </ul>
           )}
@@ -252,14 +395,31 @@ export function AuthForm({ mode, callbackURL }: AuthFormProps) {
         </button>
       </form>
 
-      {notice && (
-        <p
-          role="status"
-          className="mt-4 rounded-md bg-amber-50 px-3 py-2 text-center text-xs text-amber-900 dark:bg-amber-950/40 dark:text-amber-200"
-        >
-          {notice}
-        </p>
-      )}
+      <div className="mt-5">
+          <div className="flex items-center gap-3" aria-hidden>
+            <span className="h-px flex-1 bg-zinc-200 dark:bg-zinc-800" />
+            <span className="text-xs text-zinc-500">OR</span>
+            <span className="h-px flex-1 bg-zinc-200 dark:bg-zinc-800" />
+          </div>
+          <button
+            type="button"
+            onClick={handleGoogleSignIn}
+            disabled={isSubmitting}
+            className="mt-4 flex h-11 w-full items-center justify-center gap-3 rounded-full border border-zinc-300 bg-white px-5 text-sm font-medium text-zinc-800 transition-colors hover:bg-zinc-50 disabled:cursor-not-allowed disabled:opacity-60 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100 dark:hover:bg-zinc-800"
+          >
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="https://developers.google.com/identity/images/g-logo.png"
+              alt=""
+              className="size-5"
+            />
+            {isSubmitting
+              ? "Connecting to Google..."
+              : isRegister
+                ? "Sign up with Google"
+                : "Sign in with Google"}
+          </button>
+      </div>
 
       <p className="mt-4 text-center text-xs text-zinc-600 dark:text-zinc-400">
         {isRegister ? (

@@ -1,10 +1,10 @@
 import { Suspense } from "react"
 
+import { AboutUs } from "@/components/about-us"
 import { Banner } from "@/components/banner"
 import { BrowseByCategories } from "@/components/browse-by-categories"
 import { FeaturedStudios } from "@/components/featured-studios"
 import { Footer } from "@/components/footer"
-import { Guarantee } from "@/components/guarantee"
 import { HowBookingWorks } from "@/components/how-booking-works"
 import { LoadingSpinner } from "@/components/loading-spinner"
 import { Navbar } from "@/components/navbar"
@@ -18,7 +18,7 @@ export default function Home() {
         <Suspense
           fallback={
             <section
-              id="explore"
+              id="featured-studios"
               className="rounded-[20px] bg-[#f7f5f0] px-4 py-10 sm:px-6 md:px-8"
             >
               <LoadingSpinner label="Loading studios..." />
@@ -29,7 +29,7 @@ export default function Home() {
         </Suspense>
         <BrowseByCategories />
         <HowBookingWorks />
-        <Guarantee />
+        <AboutUs />
       </main>
       <Footer className="mt-0" />
     </div>

@@ -21,7 +21,7 @@ function CategoryCard({ category }: { category: Category }) {
   return (
     <Link
       href={`/studios?category=${encodeURIComponent(category.name)}`}
-      className="group relative block aspect-[4/5] overflow-hidden rounded-2xl bg-zinc-900 sm:aspect-[3/4] lg:aspect-[4/5]"
+      className="group relative block aspect-[4/3] overflow-hidden rounded-xl bg-zinc-900"
     >
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
@@ -63,7 +63,7 @@ export function BrowseByCategories({ className }: { className?: string }) {
         </Link>
       </div>
 
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-3">
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-6">
         {categories.map((category) => (
           <CategoryCard key={category.name} category={category} />
         ))}

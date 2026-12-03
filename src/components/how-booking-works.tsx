@@ -33,7 +33,7 @@ export function HowBookingWorks({ className }: { className?: string }) {
   return (
     <section
       id="how-it-works"
-      className={cn("px-1 py-6 sm:py-8", className)}
+      className={cn("scroll-mt-20 px-1 py-6 sm:py-8", className)}
       aria-labelledby="booking-heading"
     >
       <h2

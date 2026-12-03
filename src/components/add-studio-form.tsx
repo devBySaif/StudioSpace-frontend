@@ -4,6 +4,7 @@ import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { useState, type FormEvent } from "react"
 
+import { toast } from "@/components/ui/toast"
 import { STUDIO_CATEGORIES } from "@/lib/studio-categories"
 import type { Studio } from "@/lib/studios"
 
@@ -22,16 +23,15 @@ export function AddStudioForm({
   studio,
 }: AddStudioFormProps) {
   const router = useRouter()
-  const [notice, setNotice] = useState("")
   const [isSubmitting, setIsSubmitting] = useState(false)
   const isEditing = Boolean(studio)
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    setNotice("")
+    const formElement = event.currentTarget
     setIsSubmitting(true)
 
-    const formData = new FormData(event.currentTarget)
+    const formData = new FormData(formElement)
     const payload = {
       title: formData.get("title"),
       category: formData.get("category"),
@@ -63,19 +63,46 @@ export function AddStudioForm({
         !response.ok ||
         (studio ? !result.success : !result.studio?.id)
       ) {
-        setNotice(
-          result.error ??
-            (studio ? "Unable to update this studio." : "Unable to publish this studio."),
-        )
+        toast.add({
+          type: "error",
+          title: studio ? "Studio update failed" : "Studio publish failed",
+          description:
+            result.error ??
+            (studio
+              ? "Unable to update this studio."
+              : "Unable to publish this studio."),
+        })
         return
       }
 
-      router.push(
-        studio ? "/my-studios" : `/studios/${result.studio?.id}`,
-      )
+      toast.add({
+        type: "success",
+        title: studio ? "Studio updated" : "Studio published",
+        description: studio
+          ? "Your listing has been updated."
+          : "Your studio is now available in Explore Studios.",
+      })
+      for (const element of Array.from(formElement.elements)) {
+        if (element instanceof HTMLInputElement) {
+          if (element.type === "checkbox" || element.type === "radio") {
+            element.checked = false
+          } else if (!element.readOnly) {
+            element.value = ""
+          }
+        } else if (element instanceof HTMLTextAreaElement) {
+          element.value = ""
+        } else if (element instanceof HTMLSelectElement) {
+          element.selectedIndex = 0
+        }
+      }
+      router.push(studio ? "/my-studios" : "/studios")
       router.refresh()
     } catch {
-      setNotice("Could not reach the server. Please try again.")
+      toast.add({
+        type: "error",
+        title: studio ? "Studio update failed" : "Studio publish failed",
+        description: "Could not reach the server. Please try again.",
+      })
     } finally {
       setIsSubmitting(false)
     }
@@ -140,7 +167,7 @@ export function AddStudioForm({
                   name="hourlyRate"
                   type="number"
                   min="1"
-                  defaultValue={studio?.hourlyRate ?? 80}
+                  defaultValue={studio?.hourlyRate ?? ""}
                   required
                   className={`${fieldClassName} mt-2`}
                 />
@@ -151,7 +178,7 @@ export function AddStudioForm({
                   name="securityDeposit"
                   type="number"
                   min="0"
-                  defaultValue={studio?.securityDeposit ?? 150}
+                  defaultValue={studio?.securityDeposit ?? ""}
                   required
                   className={`${fieldClassName} mt-2`}
                 />
@@ -165,7 +192,7 @@ export function AddStudioForm({
                   name="capacity"
                   type="number"
                   min="1"
-                  defaultValue={studio?.capacity ?? 15}
+                  defaultValue={studio?.capacity ?? ""}
                   required
                   className={`${fieldClassName} mt-2`}
                 />
@@ -188,7 +215,7 @@ export function AddStudioForm({
               </legend>
               <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
                 {["Cyclorama Wall", "Photo Lights", "Wi-Fi & Lounge"].map(
-                  (amenity, index) => (
+                  (amenity) => (
                     <label
                       key={amenity}
                       className="flex min-h-10 items-center gap-2 rounded-lg border border-[#eee9e1] px-3 text-sm text-[#41423c]"
@@ -197,11 +224,7 @@ export function AddStudioForm({
                         type="checkbox"
                         name="amenities"
                         value={amenity}
-                        defaultChecked={
-                          studio
-                            ? studio.amenities.includes(amenity)
-                            : index < 2
-                        }
+                        defaultChecked={studio?.amenities.includes(amenity) ?? false}
                         className="size-4 accent-[#59644d]"
                       />
                       {amenity}
@@ -264,14 +287,6 @@ export function AddStudioForm({
             </button>
           </div>
 
-          {notice && (
-            <p
-              role="alert"
-              className="mt-4 rounded-lg bg-[#f7f5f0] px-4 py-3 text-sm text-[#59644d]"
-            >
-              {notice}
-            </p>
-          )}
         </form>
       </main>
   )

@@ -3,7 +3,7 @@
 import * as React from "react"
 import Image from "next/image"
 import Link from "next/link"
-import { useRouter } from "next/navigation"
+import { usePathname, useRouter } from "next/navigation"
 import {
   Building2,
   CalendarDays,
@@ -32,11 +32,12 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
+import { toast } from "@/components/ui/toast"
 import { authClient } from "@/lib/auth-client"
 
-const links: { label: string; href: string; active?: boolean }[] = [
-  { label: "Home", href: "/", active: true },
-  { label: "Explore Studios", href: "/studios" },
+const links = [
+  { label: "Home", href: "/" },
+  { label: "Explore Studios", href: "/#featured-studios" },
   { label: "How It Works", href: "/#how-it-works" },
   { label: "About Us", href: "/#about" },
 ]
@@ -126,20 +127,48 @@ function AccountMenu({ user, onSignOut }: AccountMenuProps) {
 }
 
 export function Navbar({ className }: { className?: string }) {
+  return (
+    <React.Suspense
+      fallback={
+        <header
+          aria-hidden="true"
+          className={cn(
+            "sticky top-0 z-50 h-14 w-full border-b border-zinc-900/10 bg-[#f7f5f0] sm:h-16 dark:border-white/10 dark:bg-zinc-900",
+            className
+          )}
+        />
+      }
+    >
+      <NavbarContent className={className} />
+    </React.Suspense>
+  )
+}
+
+function NavbarContent({ className }: { className?: string }) {
   const router = useRouter()
+  const pathname = usePathname()
   const { data: session, isPending } = authClient.useSession()
   const [dark, setDark] = React.useState(false)
   const [menuOpen, setMenuOpen] = React.useState(false)
-  const [authNotice, setAuthNotice] = React.useState("")
+  const [activeHash, setActiveHash] = React.useState("")
   const menuRef = React.useRef<HTMLDivElement>(null)
 
   const handleSignOut = async () => {
     const { error } = await authClient.signOut()
     if (error) {
-      setAuthNotice(error.message ?? "Unable to log out. Please try again.")
+      toast.add({
+        type: "error",
+        title: "Unable to log out",
+        description: error.message ?? "Please try again.",
+      })
       return
     }
 
+    toast.add({
+      type: "success",
+      title: "Signed out",
+      description: "You have been logged out.",
+    })
     router.replace("/")
     router.refresh()
   }
@@ -148,6 +177,24 @@ export function Navbar({ className }: { className?: string }) {
     const next = !dark
     setDark(next)
     document.documentElement.classList.toggle("dark", next)
+  }
+
+  React.useEffect(() => {
+    const syncHash = () => setActiveHash(window.location.hash)
+    syncHash()
+    window.addEventListener("hashchange", syncHash)
+    return () => window.removeEventListener("hashchange", syncHash)
+  }, [pathname])
+
+  const isLinkActive = (href: string) => {
+    if (href === "/") return pathname === "/" && !activeHash
+    if (href === "/studios") {
+      return pathname === "/studios" || pathname.startsWith("/studios/")
+    }
+    if (href.startsWith("/#")) {
+      return pathname === "/" && activeHash === href.slice(1)
+    }
+    return pathname === href || pathname.startsWith(`${href}/`)
   }
 
   React.useEffect(() => {
@@ -205,9 +252,14 @@ export function Navbar({ className }: { className?: string }) {
               <Link
                 key={link.label}
                 href={link.href}
+                onClick={() => {
+                  setActiveHash(link.href.startsWith("/#") ? link.href.slice(1) : "")
+                  setMenuOpen(false)
+                }}
+                aria-current={isLinkActive(link.href) ? "page" : undefined}
                 className={cn(
                   "whitespace-nowrap text-sm text-zinc-700 transition-colors hover:text-zinc-950 dark:text-zinc-300 dark:hover:text-white",
-                  link.active &&
+                  isLinkActive(link.href) &&
                     "font-medium text-zinc-950 underline decoration-2 underline-offset-8 dark:text-white"
                 )}
               >
@@ -285,10 +337,14 @@ export function Navbar({ className }: { className?: string }) {
               <Link
                 key={link.label}
                 href={link.href}
-                onClick={() => setMenuOpen(false)}
+                onClick={() => {
+                  setActiveHash(link.href.startsWith("/#") ? link.href.slice(1) : "")
+                  setMenuOpen(false)
+                }}
+                aria-current={isLinkActive(link.href) ? "page" : undefined}
                 className={cn(
                   "rounded-2xl px-4 py-3 text-sm text-zinc-700 transition-colors hover:bg-zinc-900/5 hover:text-zinc-950 sm:text-base dark:text-zinc-300 dark:hover:bg-white/10 dark:hover:text-white",
-                  link.active &&
+                  isLinkActive(link.href) &&
                     "bg-zinc-900/5 font-medium text-zinc-950 dark:bg-white/10 dark:text-white"
                 )}
               >
@@ -317,14 +373,6 @@ export function Navbar({ className }: { className?: string }) {
           )}
         </div>
       </div>
-      {authNotice && (
-        <p
-          role="status"
-          className="border-b border-red-200 bg-red-50 px-4 py-2 text-center text-sm text-red-800"
-        >
-          {authNotice}
-        </p>
-      )}
     </header>
   )
 }

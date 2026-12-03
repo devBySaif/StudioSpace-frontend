@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation"
 import { useState, type FormEvent } from "react"
 
+import { toast } from "@/components/ui/toast"
 import type { Studio } from "@/lib/studios"
 
 const fieldClassName =
@@ -11,12 +12,10 @@ const fieldClassName =
 export function BookingRequestForm({ studio }: { studio: Studio }) {
   const router = useRouter()
   const [durationHours, setDurationHours] = useState(2)
-  const [notice, setNotice] = useState("")
   const [isSubmitting, setIsSubmitting] = useState(false)
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    setNotice("")
     setIsSubmitting(true)
 
     const formData = new FormData(event.currentTarget)
@@ -24,14 +23,22 @@ export function BookingRequestForm({ studio }: { studio: Studio }) {
     const startTime = formData.get("startTime")
 
     if (typeof date !== "string" || typeof startTime !== "string") {
-      setNotice("Choose a date and start time.")
+      toast.add({
+        type: "error",
+        title: "Booking details required",
+        description: "Choose a date and start time.",
+      })
       setIsSubmitting(false)
       return
     }
 
     const startsAt = new Date(`${date}T${startTime}:00`)
     if (Number.isNaN(startsAt.getTime()) || startsAt.getTime() <= Date.now()) {
-      setNotice("Choose a future date and time.")
+      toast.add({
+        type: "error",
+        title: "Choose a future date",
+        description: "The booking date and time must be in the future.",
+      })
       setIsSubmitting(false)
       return
     }
@@ -52,14 +59,27 @@ export function BookingRequestForm({ studio }: { studio: Studio }) {
       }
 
       if (!response.ok || !result.booking?.id) {
-        setNotice(result.error ?? "Unable to submit this booking.")
+        toast.add({
+          type: "error",
+          title: "Booking request failed",
+          description: result.error ?? "Unable to submit this booking.",
+        })
         return
       }
 
+      toast.add({
+        type: "success",
+        title: "Booking requested",
+        description: "Your booking is now available in My Bookings.",
+      })
       router.push("/my-bookings")
       router.refresh()
     } catch {
-      setNotice("Could not reach the server. Please try again.")
+      toast.add({
+        type: "error",
+        title: "Booking request failed",
+        description: "Could not reach the server. Please try again.",
+      })
     } finally {
       setIsSubmitting(false)
     }
@@ -122,15 +142,6 @@ export function BookingRequestForm({ studio }: { studio: Studio }) {
             </select>
           </label>
         </div>
-
-        {notice && (
-          <p
-            role="alert"
-            className="mt-5 rounded-lg bg-red-50 px-4 py-3 text-sm text-red-800"
-          >
-            {notice}
-          </p>
-        )}
 
         <button
           type="submit"

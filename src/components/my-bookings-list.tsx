@@ -5,6 +5,7 @@ import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { useMemo, useState } from "react"
 
+import { toast } from "@/components/ui/toast"
 import type { Booking, BookingStatus } from "@/lib/bookings"
 
 const statusStyles: Record<BookingStatus, string> = {
@@ -27,7 +28,6 @@ function formatBookingDate(value: string) {
 export function MyBookingsList({ bookings }: { bookings: Booking[] }) {
   const router = useRouter()
   const [cancellingId, setCancellingId] = useState<string | null>(null)
-  const [notice, setNotice] = useState("")
 
   const sortedBookings = useMemo(
     () =>
@@ -54,7 +54,6 @@ export function MyBookingsList({ bookings }: { bookings: Booking[] }) {
     }
 
     setCancellingId(booking.id)
-    setNotice("")
     try {
       const response = await fetch(
         `/api/bookings/${encodeURIComponent(booking.id)}/cancel`,
@@ -62,13 +61,26 @@ export function MyBookingsList({ bookings }: { bookings: Booking[] }) {
       )
       const result = (await response.json()) as { error?: string }
       if (!response.ok) {
-        setNotice(result.error ?? "Unable to cancel this booking.")
+        toast.add({
+          type: "error",
+          title: "Booking cancellation failed",
+          description: result.error ?? "Unable to cancel this booking.",
+        })
         return
       }
 
+      toast.add({
+        type: "success",
+        title: "Booking cancelled",
+        description: `Your booking for ${booking.studioTitle} has been cancelled.`,
+      })
       router.refresh()
     } catch {
-      setNotice("Could not reach the server. Please try again.")
+      toast.add({
+        type: "error",
+        title: "Booking cancellation failed",
+        description: "Could not reach the server. Please try again.",
+      })
     } finally {
       setCancellingId(null)
     }
@@ -96,15 +108,6 @@ export function MyBookingsList({ bookings }: { bookings: Booking[] }) {
 
   return (
     <div className="space-y-4">
-      {notice && (
-        <p
-          role="alert"
-          className="rounded-lg bg-red-50 px-4 py-3 text-sm text-red-800"
-        >
-          {notice}
-        </p>
-      )}
-
       {sortedBookings.map((booking) => (
         <article
           key={booking.id}

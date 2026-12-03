@@ -4,9 +4,17 @@ import { nextCookies } from "better-auth/next-js"
 import { MongoClient } from "mongodb"
 
 const mongoUri = process.env.MONGODB_URI
+const googleClientId = process.env.BETTER_AUTH_GOOGLE_CLIENT_ID
+const googleClientSecret = process.env.BETTER_AUTH_GOOGLE_CLIENT_SECRET
 
 if (!mongoUri) {
   throw new Error("MONGODB_URI is required in the frontend environment.")
+}
+
+if (!googleClientId || !googleClientSecret) {
+  throw new Error(
+    "BETTER_AUTH_GOOGLE_CLIENT_ID and BETTER_AUTH_GOOGLE_CLIENT_SECRET are required in the frontend environment.",
+  )
 }
 
 const globalForMongo = globalThis as typeof globalThis & {
@@ -29,6 +37,14 @@ export const auth = betterAuth({
   }),
   emailAndPassword: {
     enabled: true,
+    autoSignIn: false,
+    minPasswordLength: 6,
+  },
+  socialProviders: {
+    google: {
+      clientId: googleClientId,
+      clientSecret: googleClientSecret,
+    },
   },
   plugins: [nextCookies()],
 })

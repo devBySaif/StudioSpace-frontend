@@ -1,6 +1,7 @@
 "use client"
 
 import Image from "next/image"
+import Link from "next/link"
 import { Send } from "lucide-react"
 import { cn } from "cn"
 
@@ -8,8 +9,8 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 
 const studioLinks = [
-  { label: "Explore", href: "#explore" },
-  { label: "About Us", href: "#about" },
+  { label: "Explore", href: "/#featured-studios" },
+  { label: "About Us", href: "/#about" },
   { label: "Host a Studio", href: "#" },
   { label: "Help Center", href: "#" },
   { label: "Contact", href: "#" },
@@ -107,12 +108,12 @@ export function Footer({ className }: { className?: string }) {
           <ul className="mt-4 flex flex-col gap-2.5">
             {studioLinks.map((link) => (
               <li key={link.label}>
-                <a
+                <Link
                   href={link.href}
                   className="text-sm text-[#f7f5f0]/75 transition-colors hover:text-[#f7f5f0]"
                 >
                   {link.label}
-                </a>
+                </Link>
               </li>
             ))}
           </ul>

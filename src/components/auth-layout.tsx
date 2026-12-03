@@ -1,6 +1,7 @@
 import Image from "next/image"
 import Link from "next/link"
 import type { ReactNode } from "react"
+import { ArrowLeft } from "lucide-react"
 
 type AuthLayoutProps = {
   children: ReactNode
@@ -43,18 +44,31 @@ export function AuthLayout({
 
       <section className="relative flex min-h-screen justify-center px-5 py-4 sm:px-8">
         <div className="w-full max-w-xl">
-          <Link href="/" className="mb-4 inline-flex items-center gap-2">
-            <Image
-              src="/logo.svg"
-              alt=""
-              width={32}
-              height={32}
-              className="size-8"
-            />
-            <span className="font-serif text-lg font-semibold tracking-tight text-[#1f2d1a] dark:text-[#f7f5f0]">
-              StudioSpace
-            </span>
-          </Link>
+          <div className="mb-4 flex items-center justify-between">
+            <Link
+              href="/"
+              aria-label="StudioSpace home"
+              className="inline-flex items-center gap-2"
+            >
+              <Image
+                src="/logo.svg"
+                alt=""
+                width={32}
+                height={32}
+                className="size-8"
+              />
+              <span className="font-serif text-lg font-semibold tracking-tight text-[#1f2d1a] dark:text-[#f7f5f0]">
+                StudioSpace
+              </span>
+            </Link>
+            <Link
+              href="/"
+              className="inline-flex h-9 items-center gap-2 rounded-full border border-zinc-200 px-4 text-sm font-medium text-zinc-700 transition-colors hover:bg-zinc-100 dark:border-zinc-700 dark:text-zinc-200 dark:hover:bg-zinc-800"
+            >
+              <ArrowLeft className="size-4" aria-hidden />
+              Back to Home
+            </Link>
+          </div>
 
           <div className="mb-4">
             <h2 className="font-serif text-3xl font-semibold tracking-tight sm:text-4xl">
