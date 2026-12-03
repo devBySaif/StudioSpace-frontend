@@ -2,6 +2,7 @@
 
 import * as React from "react"
 import Link from "next/link"
+import { useRouter } from "next/navigation"
 import {
   Check,
   Eye,
@@ -12,35 +13,81 @@ import {
   UserRound,
 } from "lucide-react"
 
+import { authClient } from "@/lib/auth-client"
+
 type AuthFormProps = {
   mode: "login" | "register"
+  callbackURL?: string
+}
+
+function getSafeCallbackURL(callbackURL?: string) {
+  if (!callbackURL) return "/dashboard"
+
+  try {
+    const target = new URL(callbackURL, window.location.origin)
+    if (target.origin !== window.location.origin) return "/dashboard"
+    return `${target.pathname}${target.search}${target.hash}`
+  } catch {
+    return "/dashboard"
+  }
 }
 
 const fieldClassName =
   "h-12 w-full min-w-0 rounded-xl border-zinc-200 bg-white pl-12 text-base shadow-none placeholder:text-zinc-400 focus-visible:border-[#193c30] focus-visible:ring-[#193c30]/20 dark:border-zinc-800 dark:bg-zinc-900 dark:placeholder:text-zinc-500"
 
-export function AuthForm({ mode }: AuthFormProps) {
+export function AuthForm({ mode, callbackURL }: AuthFormProps) {
   const isRegister = mode === "register"
+  const router = useRouter()
   const [passwordVisible, setPasswordVisible] = React.useState(false)
   const [password, setPassword] = React.useState("")
   const [notice, setNotice] = React.useState("")
+  const [isSubmitting, setIsSubmitting] = React.useState(false)
 
-  const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault()
-    setNotice(
-      isRegister
-        ? "Account registration is not connected yet."
-        : "Sign-in is not connected yet."
-    )
-  }
+    setNotice("")
+    setIsSubmitting(true)
 
-  const handleGoogleSignIn = () => {
-    setNotice("Google sign-in is not connected yet.")
+    const formData = new FormData(event.currentTarget)
+    const redirectTo = getSafeCallbackURL(callbackURL)
+    const email = String(formData.get("email") ?? "")
+
+    try {
+      const result = isRegister
+        ? await authClient.signUp.email({
+            name: String(formData.get("name") ?? ""),
+            email,
+            password,
+            callbackURL: redirectTo,
+            ...(formData.get("photoUrl")
+              ? { image: String(formData.get("photoUrl")) }
+              : {}),
+          })
+        : await authClient.signIn.email({
+            email,
+            password,
+            callbackURL: redirectTo,
+          })
+
+      if (result.error) {
+        setNotice(result.error.message ?? "Authentication failed.")
+        return
+      }
+
+      router.replace(redirectTo)
+      router.refresh()
+    } catch (error) {
+      setNotice(
+        error instanceof Error
+          ? error.message
+          : "Authentication failed. Please try again."
+      )
+    } finally {
+      setIsSubmitting(false)
+    }
   }
 
   const hasMinLength = password.length >= 8
-  const hasUppercase = /[A-Z]/.test(password)
-  const hasLowercase = /[a-z]/.test(password)
 
   return (
     <>
@@ -116,7 +163,6 @@ export function AuthForm({ mode }: AuthFormProps) {
                 type="url"
                 autoComplete="url"
                 placeholder="https://..."
-                required
                 className={fieldClassName}
               />
             </div>
@@ -178,76 +224,33 @@ export function AuthForm({ mode }: AuthFormProps) {
 
           {isRegister && (
             <ul className="space-y-1 pt-1 text-xs text-zinc-500 dark:text-zinc-400">
-              {[
-                { label: "At least 8 characters", valid: hasMinLength },
-                { label: "One uppercase letter", valid: hasUppercase },
-                { label: "One lowercase letter", valid: hasLowercase },
-              ].map((requirement) => (
-                <li
-                  key={requirement.label}
-                  className="flex items-center gap-1.5"
-                >
-                  <Check
-                    className={`size-3.5 ${
-                      requirement.valid
-                        ? "text-emerald-600 dark:text-emerald-400"
-                        : "text-zinc-400"
-                    }`}
-                    aria-hidden
-                  />
-                  {requirement.label}
-                </li>
-              ))}
+              <li className="flex items-center gap-1.5">
+                <Check
+                  className={`size-3.5 ${
+                    hasMinLength
+                      ? "text-emerald-600 dark:text-emerald-400"
+                      : "text-zinc-400"
+                  }`}
+                  aria-hidden
+                />
+                At least 8 characters
+              </li>
             </ul>
           )}
         </div>
 
         <button
           type="submit"
-          className="flex h-11 w-full items-center justify-center rounded-full bg-[#193c30] px-5 text-base font-semibold text-white transition-colors hover:bg-[#163329] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#193c30]"
+          disabled={isSubmitting}
+          className="flex h-11 w-full items-center justify-center rounded-full bg-[#193c30] px-5 text-base font-semibold text-white transition-colors hover:bg-[#163329] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#193c30] disabled:cursor-not-allowed disabled:opacity-60"
         >
-          {isRegister ? "Register" : "Login"}
+          {isSubmitting
+            ? "Please wait..."
+            : isRegister
+              ? "Register"
+              : "Login"}
         </button>
       </form>
-
-      <div className="my-4 flex items-center gap-3">
-        <span className="h-px flex-1 bg-zinc-200 dark:bg-zinc-800" />
-        <span className="text-xs text-zinc-500 dark:text-zinc-400">
-          or continue with
-        </span>
-        <span className="h-px flex-1 bg-zinc-200 dark:bg-zinc-800" />
-      </div>
-
-      <button
-        type="button"
-        onClick={handleGoogleSignIn}
-        className="flex h-10 w-full items-center justify-center gap-2 rounded-full border border-zinc-200 bg-white px-5 text-sm font-medium text-zinc-900 transition-colors hover:bg-zinc-50 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-100 dark:hover:bg-zinc-800"
-      >
-        <svg
-          viewBox="0 0 24 24"
-          className="size-4"
-          aria-hidden="true"
-          focusable="false"
-        >
-          <path
-            fill="#4285F4"
-            d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 0 1-2.2 3.32v2.77h3.57c2.08-1.91 3.27-4.73 3.27-8.1z"
-          />
-          <path
-            fill="#34A853"
-            d="M12 23c2.97 0 5.46-.99 7.28-2.66l-3.57-2.77c-.99.66-2.25 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.15v2.84A11 11 0 0 0 12 23z"
-          />
-          <path
-            fill="#FBBC05"
-            d="M5.84 14.1a6.6 6.6 0 0 1-.34-2.1c0-.73.12-1.43.34-2.1V7.06H2.15A11 11 0 0 0 1 12c0 1.78.42 3.46 1.15 4.94z"
-          />
-          <path
-            fill="#EA4335"
-            d="M12 4.58c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 1.09 14.97 0 12 0A11 11 0 0 0 2.15 7.06l3.69 2.84C6.71 6.51 9.14 4.58 12 4.58z"
-          />
-        </svg>
-        Continue with Google
-      </button>
 
       {notice && (
         <p

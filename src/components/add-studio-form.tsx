@@ -9,7 +9,12 @@ import { Navbar } from "@/components/navbar"
 const fieldClassName =
   "h-10 w-full rounded-lg border border-[#eee9e1] bg-[#faf8f4] px-3 text-sm text-[#292820] outline-none transition focus:border-[#536047] focus:ring-2 focus:ring-[#536047]/15 placeholder:text-[#99958e]"
 
-export function AddStudioForm() {
+type AddStudioFormProps = {
+  hostName: string
+  hostEmail: string
+}
+
+export function AddStudioForm({ hostName, hostEmail }: AddStudioFormProps) {
   const [notice, setNotice] = useState("")
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -163,7 +168,7 @@ export function AddStudioForm() {
             <label className="block text-sm font-medium text-[#383a32]">
               Host Name (Read-only)
               <input
-                value="Alex Rivera"
+                value={hostName}
                 readOnly
                 className={`${fieldClassName} mt-2 border-transparent bg-[#f2efe8] text-[#76736b]`}
               />
@@ -171,7 +176,7 @@ export function AddStudioForm() {
             <label className="block text-sm font-medium text-[#383a32]">
               Host Email (Read-only)
               <input
-                value="alex.rivera@studiospace.io"
+                value={hostEmail}
                 readOnly
                 className={`${fieldClassName} mt-2 border-transparent bg-[#f2efe8] text-[#76736b]`}
               />

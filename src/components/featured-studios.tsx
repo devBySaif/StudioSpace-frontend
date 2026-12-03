@@ -1,7 +1,6 @@
 import { ArrowRight, Heart, MapPin, Star } from "lucide-react"
+import Link from "next/link"
 import { cn } from "cn"
-
-import { Button } from "@/components/ui/button"
 
 /** Replace `featuredStudios` with API data later; keep this shape. */
 export type Studio = {
@@ -136,13 +135,13 @@ function StudioCard({ studio }: { studio: Studio }) {
             <span className="truncate">{studio.location}</span>
           </div>
 
-          <Button
-            variant="outline"
-            className="shrink-0 gap-1.5 rounded-full border-zinc-900/15 bg-transparent px-3.5 text-zinc-900 hover:bg-zinc-900/5 hover:text-zinc-950 dark:border-white/20 dark:text-white dark:hover:bg-white/10"
+          <Link
+            href={`/bookings/new?studio=${encodeURIComponent(studio.id)}`}
+            className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full bg-[#1b3a2b] px-3.5 text-xs font-medium text-[#f7f5f0] transition-colors hover:bg-[#1b3a2b]/90 dark:bg-[#f7f5f0] dark:text-[#1b3a2b] dark:hover:bg-[#f7f5f0]/90"
           >
-            View Details
+            Book Now
             <ArrowRight className="size-3.5" aria-hidden />
-          </Button>
+          </Link>
         </div>
       </div>
     </article>
