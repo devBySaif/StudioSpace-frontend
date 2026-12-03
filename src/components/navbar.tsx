@@ -2,10 +2,9 @@
 
 import * as React from "react"
 import Image from "next/image"
+import Link from "next/link"
 import { Menu, Moon, Sun, X } from "lucide-react"
 import { cn } from "cn"
-
-import { Button } from "@/components/ui/button"
 
 const links: { label: string; href: string; active?: boolean }[] = [
   { label: "Home", href: "#", active: true },
@@ -106,15 +105,18 @@ export function Navbar({ className }: { className?: string }) {
             </button>
 
             <div className="hidden items-center gap-2 sm:flex">
-              <Button
-                variant="outline"
-                className="rounded-full border-zinc-900/15 bg-transparent px-4 text-zinc-900 hover:bg-zinc-900/5 hover:text-zinc-950 lg:px-5 dark:border-white/20 dark:text-white dark:hover:bg-white/10"
+              <Link
+                href="/login"
+                className="inline-flex h-8 items-center justify-center rounded-full border border-zinc-900/15 px-4 text-sm font-medium text-zinc-900 transition-colors hover:bg-zinc-900/5 hover:text-zinc-950 lg:px-5 dark:border-white/20 dark:text-white dark:hover:bg-white/10"
               >
                 Login
-              </Button>
-              <Button className="rounded-full bg-[#1b3a2b] px-4 text-[#f7f5f0] hover:bg-[#1b3a2b]/90 lg:px-5 dark:bg-[#f7f5f0] dark:text-[#1b3a2b] dark:hover:bg-[#f7f5f0]/90">
+              </Link>
+              <Link
+                href="/register"
+                className="inline-flex h-8 items-center justify-center rounded-full bg-[#1b3a2b] px-4 text-sm font-medium text-[#f7f5f0] transition-colors hover:bg-[#1b3a2b]/90 lg:px-5 dark:bg-[#f7f5f0] dark:text-[#1b3a2b] dark:hover:bg-[#f7f5f0]/90"
+              >
                 Register
-              </Button>
+              </Link>
             </div>
 
             <button
@@ -158,19 +160,20 @@ export function Navbar({ className }: { className?: string }) {
           </nav>
 
           <div className="flex flex-col gap-2 border-t border-zinc-900/10 p-3 sm:flex-row sm:p-4 dark:border-white/10">
-            <Button
-              variant="outline"
-              className="flex-1 rounded-full border-zinc-900/15 bg-transparent py-6 text-zinc-900 hover:bg-zinc-900/5 hover:text-zinc-950 sm:hidden dark:border-white/20 dark:text-white dark:hover:bg-white/10"
+            <Link
+              href="/login"
               onClick={() => setMenuOpen(false)}
+              className="inline-flex h-12 flex-1 items-center justify-center rounded-full border border-zinc-900/15 px-4 text-sm font-medium text-zinc-900 transition-colors hover:bg-zinc-900/5 hover:text-zinc-950 sm:hidden dark:border-white/20 dark:text-white dark:hover:bg-white/10"
             >
               Login
-            </Button>
-            <Button
-              className="flex-1 rounded-full bg-[#1b3a2b] py-6 text-[#f7f5f0] hover:bg-[#1b3a2b]/90 sm:hidden dark:bg-[#f7f5f0] dark:text-[#1b3a2b] dark:hover:bg-[#f7f5f0]/90"
+            </Link>
+            <Link
+              href="/register"
               onClick={() => setMenuOpen(false)}
+              className="inline-flex h-12 flex-1 items-center justify-center rounded-full bg-[#1b3a2b] px-4 text-sm font-medium text-[#f7f5f0] transition-colors hover:bg-[#1b3a2b]/90 sm:hidden dark:bg-[#f7f5f0] dark:text-[#1b3a2b] dark:hover:bg-[#f7f5f0]/90"
             >
               Register
-            </Button>
+            </Link>
           </div>
         </div>
       </div>
