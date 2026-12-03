@@ -28,6 +28,7 @@ function formatBookingDate(value: string) {
 export function MyBookingsList({ bookings }: { bookings: Booking[] }) {
   const router = useRouter()
   const [cancellingId, setCancellingId] = useState<string | null>(null)
+  const [cancelledBookingIds, setCancelledBookingIds] = useState<string[]>([])
 
   const sortedBookings = useMemo(
     () =>
@@ -74,6 +75,7 @@ export function MyBookingsList({ bookings }: { bookings: Booking[] }) {
         title: "Booking cancelled",
         description: `Your booking for ${booking.studioTitle} has been cancelled.`,
       })
+      setCancelledBookingIds((ids) => [...ids, booking.id])
       router.refresh()
     } catch {
       toast.add({
@@ -86,7 +88,11 @@ export function MyBookingsList({ bookings }: { bookings: Booking[] }) {
     }
   }
 
-  if (sortedBookings.length === 0) {
+  const visibleBookings = sortedBookings.filter(
+    (booking) => !cancelledBookingIds.includes(booking.id),
+  )
+
+  if (visibleBookings.length === 0) {
     return (
       <div className="rounded-xl border border-dashed border-zinc-300 bg-white px-5 py-14 text-center">
         <CalendarDays className="mx-auto size-8 text-[#69705d]" aria-hidden />
@@ -108,7 +114,7 @@ export function MyBookingsList({ bookings }: { bookings: Booking[] }) {
 
   return (
     <div className="space-y-4">
-      {sortedBookings.map((booking) => (
+      {visibleBookings.map((booking) => (
         <article
           key={booking.id}
           className="flex flex-col gap-4 rounded-xl border border-[#eee9e1] bg-white p-4 shadow-sm sm:flex-row sm:items-center"

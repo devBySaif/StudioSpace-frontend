@@ -1,7 +1,19 @@
 import Image from "next/image"
-import { ArrowRight, CalendarCheck2, Search, Sparkles } from "lucide-react"
+import {
+  ArrowRight,
+  CalendarCheck2,
+  Search,
+  Sparkles,
+  Star,
+} from "lucide-react"
 import Link from "next/link"
 import { cn } from "cn"
+
+import {
+  Avatar,
+  AvatarFallback,
+  AvatarImage,
+} from "@/components/ui/avatar"
 
 const benefits = [
   {
@@ -18,6 +30,41 @@ const benefits = [
     title: "Make something great",
     description: "Spend less time searching and more time creating.",
     icon: Sparkles,
+  },
+] as const
+
+const reviews = [
+  {
+    name: "Maya R.",
+    role: "Photographer",
+    initials: "MR",
+    avatar: "https://i.pravatar.cc/120?img=47",
+    quote:
+      "Found the perfect daylight studio for our product shoot. It was easy to compare spaces before booking.",
+  },
+  {
+    name: "Nadia K.",
+    role: "Podcast creator",
+    initials: "NK",
+    avatar: "https://i.pravatar.cc/120?img=44",
+    quote:
+      "The listing had the details we needed, and the clear hourly rate made planning our session simple.",
+  },
+  {
+    name: "Alex T.",
+    role: "Filmmaker",
+    initials: "AT",
+    avatar: "https://i.pravatar.cc/120?img=12",
+    quote:
+      "We found a space that fit our crew and equipment without spending hours searching.",
+  },
+  {
+    name: "Jordan L.",
+    role: "Creative producer",
+    initials: "JL",
+    avatar: "https://i.pravatar.cc/120?img=33",
+    quote:
+      "A convenient way to discover local studios and find the right setup for a new project.",
   },
 ] as const
 
@@ -86,6 +133,79 @@ export function AboutUs({ className }: { className?: string }) {
           Find your space
           <ArrowRight className="size-4" aria-hidden />
         </Link>
+      </div>
+
+      <div className="col-span-full" aria-labelledby="creator-reviews-heading">
+        <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
+          <div>
+            <p className="text-xs font-semibold tracking-[0.18em] text-[#59644d] uppercase dark:text-[#d3dfc5]">
+              Creator reviews
+            </p>
+            <h3
+              id="creator-reviews-heading"
+              className="mt-1 font-serif text-2xl font-semibold tracking-tight text-zinc-900 sm:text-3xl dark:text-white"
+            >
+              Notes from the creative community
+            </h3>
+          </div>
+          <span className="rounded-full bg-[#1b3a2b]/10 px-3 py-1 text-xs font-medium text-[#1b3a2b] dark:bg-white/10 dark:text-[#f7f5f0]">
+            Sample reviews
+          </span>
+        </div>
+
+        <div className="review-marquee my-6 overflow-hidden sm:my-8">
+          <div className="review-marquee-track flex w-max">
+            {[false, true].map((isDuplicate) => (
+              <div
+                key={String(isDuplicate)}
+                aria-hidden={isDuplicate}
+                className={`flex shrink-0 gap-4 pr-4${isDuplicate ? " review-marquee-copy" : ""}`}
+              >
+                {reviews.map((review) => (
+                  <article
+                    key={review.name}
+                    className="flex w-[82vw] max-w-[21rem] flex-col rounded-2xl border border-zinc-900/10 bg-white p-5 shadow-sm dark:border-white/10 dark:bg-zinc-900"
+                  >
+                    <div className="flex items-center gap-1">
+                      <span className="sr-only">5 out of 5 stars</span>
+                      <span
+                        className="flex items-center gap-1 text-amber-500"
+                        aria-hidden="true"
+                      >
+                        {Array.from({ length: 5 }, (_, index) => (
+                          <Star
+                            key={index}
+                            className="size-4 fill-current"
+                          />
+                        ))}
+                      </span>
+                    </div>
+                    <p className="mt-3 flex-1 text-sm leading-relaxed text-zinc-700 dark:text-zinc-300">
+                      &ldquo;{review.quote}&rdquo;
+                    </p>
+                    <div className="mt-4 flex items-center gap-3 border-t border-zinc-900/10 pt-3 dark:border-white/10">
+                      <Avatar size="lg">
+                        <AvatarImage
+                          src={review.avatar}
+                          alt={`${review.name} profile`}
+                        />
+                        <AvatarFallback>{review.initials}</AvatarFallback>
+                      </Avatar>
+                      <div>
+                        <p className="text-sm font-semibold text-zinc-900 dark:text-white">
+                          {review.name}
+                        </p>
+                        <p className="mt-0.5 text-xs text-zinc-500 dark:text-zinc-400">
+                          {review.role}
+                        </p>
+                      </div>
+                    </div>
+                  </article>
+                ))}
+              </div>
+            ))}
+          </div>
+        </div>
       </div>
     </section>
   )

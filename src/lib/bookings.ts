@@ -23,11 +23,12 @@ export type BookingDocument = {
   status: BookingStatus
   createdAt: Date
   cancelledAt?: Date
+  slotStarts?: Date[]
 }
 
 export type Booking = Omit<
   BookingDocument,
-  "startsAt" | "createdAt" | "cancelledAt"
+  "startsAt" | "createdAt" | "cancelledAt" | "slotStarts"
 > & {
   id: string
   startsAt: string
@@ -74,7 +75,7 @@ export async function getBookingsForUser(userId: string) {
 
   const documents = await database
     .collection<BookingDocument>(BOOKINGS_COLLECTION)
-    .find({ userId })
+    .find({ userId, status: { $ne: "cancelled" } })
     .sort({ startsAt: -1 })
     .limit(100)
     .toArray()
