@@ -8,6 +8,7 @@ import { Footer } from "@/components/footer"
 import { HowBookingWorks } from "@/components/how-booking-works"
 import { LoadingSpinner } from "@/components/loading-spinner"
 import { Navbar } from "@/components/navbar"
+import { ScrollReveal } from "@/components/scroll-reveal"
 
 export default function Home() {
   return (
@@ -15,23 +16,33 @@ export default function Home() {
       <Navbar />
       <Banner />
       <main className="mx-auto flex w-full max-w-6xl flex-col gap-3 px-3 py-3 sm:gap-4 sm:px-4 sm:py-4 md:px-6">
-        <Suspense
-          fallback={
-            <section
-              id="featured-studios"
-              className="rounded-[20px] bg-[#f7f5f0] px-4 py-10 sm:px-6 md:px-8"
-            >
-              <LoadingSpinner label="Loading studios..." />
-            </section>
-          }
-        >
-          <FeaturedStudios />
-        </Suspense>
-        <BrowseByCategories />
-        <HowBookingWorks />
-        <AboutUs />
+        <ScrollReveal>
+          <Suspense
+            fallback={
+              <section
+                id="featured-studios"
+                className="rounded-[20px] bg-[#f7f5f0] px-4 py-10 sm:px-6 md:px-8"
+              >
+                <LoadingSpinner label="Loading studios..." />
+              </section>
+            }
+          >
+            <FeaturedStudios />
+          </Suspense>
+        </ScrollReveal>
+        <ScrollReveal>
+          <BrowseByCategories />
+        </ScrollReveal>
+        <ScrollReveal>
+          <HowBookingWorks />
+        </ScrollReveal>
+        <ScrollReveal>
+          <AboutUs />
+        </ScrollReveal>
       </main>
-      <Footer className="mt-0" />
+      <ScrollReveal>
+        <Footer className="mt-0" />
+      </ScrollReveal>
     </div>
   )
 }

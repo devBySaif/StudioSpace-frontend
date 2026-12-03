@@ -32,11 +32,11 @@ export function AuthLayout({
           className="absolute inset-0 bg-gradient-to-tr from-black/80 via-black/45 to-black/20"
           aria-hidden
         />
-        <div className="relative flex min-h-screen flex-col justify-center px-8 py-12 sm:px-12 lg:px-16">
-          <h1 className="max-w-xl font-serif text-4xl font-semibold tracking-tight text-white sm:text-5xl">
+        <div className="relative flex min-h-screen flex-col items-center justify-center px-8 py-12 text-center sm:px-12 lg:px-16">
+          <h1 className="mx-auto max-w-xl font-serif text-5xl font-semibold tracking-tight text-white sm:text-6xl">
             {panelHeading}
           </h1>
-          <p className="mt-3 max-w-md text-sm leading-relaxed text-white/85 sm:text-base">
+          <p className="mx-auto mt-3 max-w-md text-lg leading-relaxed text-white/85 sm:text-xl">
             {panelDescription}
           </p>
         </div>

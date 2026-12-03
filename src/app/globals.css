@@ -133,6 +133,15 @@
   }
 }
 
+.scroll-reveal {
+  transition: transform 1250ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.scroll-reveal[data-scroll-reveal="pending"] {
+  transform: translateY(52px);
+  transition: none;
+}
+
 .review-marquee-track {
   animation: reviews-scroll-right 42s linear infinite;
 }
@@ -163,6 +172,11 @@
 
   .review-marquee-track {
     animation: none;
+  }
+
+  .scroll-reveal {
+    transform: none;
+    transition: none;
   }
 
   .review-marquee-copy {
