@@ -1,7 +1,9 @@
 import { Suspense } from "react"
 
 import { LoadingSpinner } from "@/components/loading-spinner"
+import { MyBookingsList } from "@/components/my-bookings-list"
 import { ProtectedPageShell } from "@/components/protected-page-shell"
+import { getBookingsForUser } from "@/lib/bookings"
 import { requireUser } from "@/lib/require-user"
 
 export default function MyBookingsPage() {
@@ -22,11 +24,8 @@ export default function MyBookingsPage() {
 }
 
 async function AuthenticatedMyBookingsPage() {
-  await requireUser("/my-bookings")
+  const user = await requireUser("/my-bookings")
+  const bookings = await getBookingsForUser(user.id)
 
-  return (
-    <div className="rounded-xl border border-dashed border-zinc-300 bg-white px-5 py-12 text-center text-sm text-zinc-600">
-      Your bookings will appear here.
-    </div>
-  )
+  return <MyBookingsList bookings={bookings} />
 }

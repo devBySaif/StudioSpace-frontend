@@ -5,14 +5,20 @@ import { AddStudioForm } from "@/components/add-studio-form"
 import { Footer } from "@/components/footer"
 import { LoadingSpinner } from "@/components/loading-spinner"
 import { Navbar } from "@/components/navbar"
+import { getStudioById } from "@/lib/studios"
 import { requireUser } from "@/lib/require-user"
+import { notFound } from "next/navigation"
 
 export const metadata: Metadata = {
   title: "Add New Studio | StudioSpace",
   description: "List your creative workspace on StudioSpace.",
 }
 
-export default function AddStudioPage() {
+type AddStudioSearchParams = PageProps<"/add-studio">["searchParams"]
+
+export default function AddStudioPage({
+  searchParams,
+}: PageProps<"/add-studio">) {
   return (
     <div className="flex min-h-screen flex-col bg-[#faf8f4] text-[#24251f]">
       <Navbar />
@@ -26,15 +32,38 @@ export default function AddStudioPage() {
           </main>
         }
       >
-        <AuthenticatedAddStudioPage />
+        <AuthenticatedAddStudioPage searchParams={searchParams} />
       </Suspense>
       <Footer className="mt-0" />
     </div>
   )
 }
 
-async function AuthenticatedAddStudioPage() {
-  const user = await requireUser("/add-studio")
+async function AuthenticatedAddStudioPage({
+  searchParams,
+}: {
+  searchParams: AddStudioSearchParams
+}) {
+  const search = await searchParams
+  const studioId = Array.isArray(search.id) ? search.id[0] : search.id
+  const user = await requireUser(
+    studioId ? `/add-studio?id=${encodeURIComponent(studioId)}` : "/add-studio",
+  )
 
-  return <AddStudioForm hostName={user.name} hostEmail={user.email} />
+  if (!studioId) {
+    return <AddStudioForm hostName={user.name} hostEmail={user.email} />
+  }
+
+  const studio = await getStudioById(studioId)
+  if (!studio || studio.hostUserId !== user.id) {
+    notFound()
+  }
+
+  return (
+    <AddStudioForm
+      hostName={user.name}
+      hostEmail={user.email}
+      studio={studio}
+    />
+  )
 }

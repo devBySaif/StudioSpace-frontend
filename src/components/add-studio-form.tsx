@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation"
 import { useState, type FormEvent } from "react"
 
 import { STUDIO_CATEGORIES } from "@/lib/studio-categories"
+import type { Studio } from "@/lib/studios"
 
 const fieldClassName =
   "h-10 w-full rounded-lg border border-[#eee9e1] bg-[#faf8f4] px-3 text-sm text-[#292820] outline-none transition focus:border-[#536047] focus:ring-2 focus:ring-[#536047]/15 placeholder:text-[#99958e]"
@@ -12,12 +13,18 @@ const fieldClassName =
 type AddStudioFormProps = {
   hostName: string
   hostEmail: string
+  studio?: Studio
 }
 
-export function AddStudioForm({ hostName, hostEmail }: AddStudioFormProps) {
+export function AddStudioForm({
+  hostName,
+  hostEmail,
+  studio,
+}: AddStudioFormProps) {
   const router = useRouter()
   const [notice, setNotice] = useState("")
   const [isSubmitting, setIsSubmitting] = useState(false)
+  const isEditing = Boolean(studio)
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -38,22 +45,34 @@ export function AddStudioForm({ hostName, hostEmail }: AddStudioFormProps) {
     }
 
     try {
-      const response = await fetch("/api/studios", {
-        method: "POST",
+      const response = await fetch(
+        studio ? `/api/studios/${encodeURIComponent(studio.id)}` : "/api/studios",
+        {
+        method: studio ? "PATCH" : "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),
-      })
+        },
+      )
       const result = (await response.json()) as {
         error?: string
         studio?: { id: string }
+        success?: boolean
       }
 
-      if (!response.ok || !result.studio?.id) {
-        setNotice(result.error ?? "Unable to publish this studio.")
+      if (
+        !response.ok ||
+        (studio ? !result.success : !result.studio?.id)
+      ) {
+        setNotice(
+          result.error ??
+            (studio ? "Unable to update this studio." : "Unable to publish this studio."),
+        )
         return
       }
 
-      router.push(`/studios/${result.studio.id}`)
+      router.push(
+        studio ? "/my-studios" : `/studios/${result.studio?.id}`,
+      )
       router.refresh()
     } catch {
       setNotice("Could not reach the server. Please try again.")
@@ -66,7 +85,7 @@ export function AddStudioForm({ hostName, hostEmail }: AddStudioFormProps) {
       <main className="mx-auto w-full max-w-2xl flex-1 px-4 pb-10 pt-8 sm:px-6 sm:pt-10">
         <div className="mb-6">
           <h1 className="font-serif text-3xl font-semibold leading-tight tracking-tight text-[#151a15] sm:text-4xl">
-            Add New Studio
+            {isEditing ? "Edit Studio" : "Add New Studio"}
           </h1>
           <p className="mt-2 text-sm leading-relaxed text-[#69675f] sm:text-base">
             List your creative workspace with transparent hourly pricing and specs.
@@ -83,6 +102,7 @@ export function AddStudioForm({ hostName, hostEmail }: AddStudioFormProps) {
               <input
                 name="title"
                 required
+                defaultValue={studio?.title ?? ""}
                 placeholder="e.g. The Lumina Studio"
                 className={`${fieldClassName} mt-2`}
               />
@@ -93,7 +113,7 @@ export function AddStudioForm({ hostName, hostEmail }: AddStudioFormProps) {
                 Category
                 <select
                   name="category"
-                  defaultValue="Photo Studio"
+                  defaultValue={studio?.category ?? "Photo Studio"}
                   className={`${fieldClassName} mt-2`}
                 >
                   {STUDIO_CATEGORIES.map((category) => (
@@ -106,6 +126,7 @@ export function AddStudioForm({ hostName, hostEmail }: AddStudioFormProps) {
                 <input
                   name="location"
                   required
+                  defaultValue={studio?.location ?? ""}
                   placeholder="New York, NY"
                   className={`${fieldClassName} mt-2`}
                 />
@@ -119,7 +140,7 @@ export function AddStudioForm({ hostName, hostEmail }: AddStudioFormProps) {
                   name="hourlyRate"
                   type="number"
                   min="1"
-                  defaultValue="80"
+                  defaultValue={studio?.hourlyRate ?? 80}
                   required
                   className={`${fieldClassName} mt-2`}
                 />
@@ -130,7 +151,7 @@ export function AddStudioForm({ hostName, hostEmail }: AddStudioFormProps) {
                   name="securityDeposit"
                   type="number"
                   min="0"
-                  defaultValue="150"
+                  defaultValue={studio?.securityDeposit ?? 150}
                   required
                   className={`${fieldClassName} mt-2`}
                 />
@@ -144,7 +165,7 @@ export function AddStudioForm({ hostName, hostEmail }: AddStudioFormProps) {
                   name="capacity"
                   type="number"
                   min="1"
-                  defaultValue="15"
+                  defaultValue={studio?.capacity ?? 15}
                   required
                   className={`${fieldClassName} mt-2`}
                 />
@@ -154,6 +175,7 @@ export function AddStudioForm({ hostName, hostEmail }: AddStudioFormProps) {
                 <input
                   name="imageUrl"
                   type="url"
+                  defaultValue={studio?.imageUrl ?? ""}
                   placeholder="https://i.ibb.co/..."
                   className={`${fieldClassName} mt-2`}
                 />
@@ -175,7 +197,11 @@ export function AddStudioForm({ hostName, hostEmail }: AddStudioFormProps) {
                         type="checkbox"
                         name="amenities"
                         value={amenity}
-                        defaultChecked={index < 2}
+                        defaultChecked={
+                          studio
+                            ? studio.amenities.includes(amenity)
+                            : index < 2
+                        }
                         className="size-4 accent-[#59644d]"
                       />
                       {amenity}
@@ -190,6 +216,7 @@ export function AddStudioForm({ hostName, hostEmail }: AddStudioFormProps) {
               <textarea
                 name="overview"
                 rows={4}
+                defaultValue={studio?.overview ?? ""}
                 placeholder="Describe studio lighting, acoustics, and load-in details..."
                 className="mt-2 min-h-28 w-full resize-y rounded-lg border border-[#eee9e1] bg-[#faf8f4] px-3 py-2.5 text-sm text-[#292820] outline-none transition placeholder:text-[#99958e] focus:border-[#536047] focus:ring-2 focus:ring-[#536047]/15"
               />
@@ -217,7 +244,7 @@ export function AddStudioForm({ hostName, hostEmail }: AddStudioFormProps) {
 
           <div className="mt-6 flex flex-col-reverse items-stretch justify-end gap-3 sm:flex-row sm:items-center">
             <Link
-              href="/"
+              href={isEditing ? "/my-studios" : "/"}
               className="inline-flex h-10 items-center justify-center rounded-full border border-[#e8e5de] px-5 text-sm font-medium text-[#373830] transition-colors hover:bg-[#f7f5f0]"
             >
               Cancel
@@ -227,7 +254,13 @@ export function AddStudioForm({ hostName, hostEmail }: AddStudioFormProps) {
               disabled={isSubmitting}
               className="inline-flex h-10 items-center justify-center rounded-full bg-[#1b3a2b] px-5 text-sm font-semibold text-[#f7f5f0] transition-colors hover:bg-[#1b3a2b]/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1b3a2b]"
             >
-              {isSubmitting ? "Publishing..." : "Publish Studio"}
+              {isSubmitting
+                ? isEditing
+                  ? "Saving..."
+                  : "Publishing..."
+                : isEditing
+                  ? "Save Changes"
+                  : "Publish Studio"}
             </button>
           </div>
 

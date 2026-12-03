@@ -1,8 +1,11 @@
 import { Suspense } from "react"
+import { notFound } from "next/navigation"
 
+import { BookingRequestForm } from "@/components/booking-request-form"
 import { LoadingSpinner } from "@/components/loading-spinner"
 import { ProtectedPageShell } from "@/components/protected-page-shell"
 import { requireUser } from "@/lib/require-user"
+import { getStudioById } from "@/lib/studios"
 
 type BookingSearchParams = PageProps<"/bookings/new">["searchParams"]
 
@@ -38,14 +41,14 @@ async function AuthenticatedNewBookingPage({
 
   await requireUser(callbackURL)
 
-  return (
-    <div className="rounded-xl border border-zinc-200 bg-white p-6">
-      {studio && (
-        <p className="text-sm text-zinc-600">Selected studio: {studio}</p>
-      )}
-      <p className="mt-2 text-sm text-zinc-600">
-        The booking flow is not connected yet.
-      </p>
-    </div>
-  )
+  if (!studio) {
+    notFound()
+  }
+
+  const studioDetails = await getStudioById(studio)
+  if (!studioDetails) {
+    notFound()
+  }
+
+  return <BookingRequestForm studio={studioDetails} />
 }
