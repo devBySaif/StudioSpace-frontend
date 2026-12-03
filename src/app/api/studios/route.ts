@@ -27,7 +27,6 @@ export async function POST(request: Request) {
 
   return proxyToBackend("/api/studios", "POST", {
     ...body,
-    hostUserId: session.user.id,
     hostName: session.user.name,
     hostEmail: session.user.email,
   })

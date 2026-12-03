@@ -1,5 +1,7 @@
 import { NextResponse } from "next/server"
 
+import { getTokenFromServer } from "./get-token-from-server"
+
 export async function proxyToBackend(
   path: string,
   method: "POST" | "PATCH" | "DELETE",
@@ -14,6 +16,24 @@ export async function proxyToBackend(
     )
   }
 
+  let token: string | undefined
+  try {
+    token = await getTokenFromServer()
+  } catch (error) {
+    console.error("Unable to retrieve a Better Auth JWT for the backend request.", error)
+    return NextResponse.json(
+      { error: "Unable to authorize this request. Please sign in again." },
+      { status: 401 },
+    )
+  }
+
+  if (!token) {
+    return NextResponse.json(
+      { error: "Unable to authorize this request. Please sign in again." },
+      { status: 401 },
+    )
+  }
+
   const backendBaseUrl = (
     process.env.BACKEND_API_URL ?? "http://localhost:8000"
   ).replace(/\/+$/, "")
@@ -24,6 +44,7 @@ export async function proxyToBackend(
       headers: {
         "Content-Type": "application/json",
         "x-studiospace-internal-key": studioApiSecret,
+        Authorization: `Bearer ${token}`,
       },
       body: JSON.stringify(body),
       cache: "no-store",

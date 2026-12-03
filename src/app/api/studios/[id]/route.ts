@@ -28,7 +28,6 @@ async function updateStudio(request: Request, context: RouteContext) {
   const { id } = await context.params
   return proxyToBackend(`/api/studios/${encodeURIComponent(id)}`, "PATCH", {
     ...body,
-    hostUserId: session.user.id,
   })
 }
 
@@ -46,7 +45,9 @@ export async function DELETE(_request: Request, context: RouteContext) {
   }
 
   const { id } = await context.params
-  return proxyToBackend(`/api/studios/${encodeURIComponent(id)}`, "DELETE", {
-    hostUserId: session.user.id,
-  })
+  return proxyToBackend(
+    `/api/studios/${encodeURIComponent(id)}`,
+    "DELETE",
+    {},
+  )
 }

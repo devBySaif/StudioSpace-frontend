@@ -25,7 +25,6 @@ export async function POST(request: Request) {
 
   return proxyToBackend("/api/bookings", "POST", {
     ...body,
-    userId: session.user.id,
     userName: session.user.name,
     userEmail: session.user.email,
   })

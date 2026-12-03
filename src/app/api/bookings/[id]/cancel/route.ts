@@ -20,6 +20,6 @@ export async function PATCH(
   return proxyToBackend(
     `/api/bookings/${encodeURIComponent(id)}/cancel`,
     "PATCH",
-    { userId: session.user.id },
+    {},
   )
 }
