@@ -8,16 +8,16 @@ import { Navbar } from "@/components/navbar"
 
 export default function Home() {
   return (
-    <div className="min-h-screen bg-white">
-      <div className="mx-auto flex min-h-screen max-w-6xl flex-col gap-3 px-3 py-3 sm:gap-4 sm:px-4 sm:py-4 md:px-6">
-        <Navbar />
-        <Banner />
+    <div className="min-h-screen bg-white dark:bg-black">
+      <Navbar />
+      <Banner />
+      <main className="mx-auto flex w-full max-w-6xl flex-col gap-3 px-3 py-3 sm:gap-4 sm:px-4 sm:py-4 md:px-6">
         <FeaturedStudios />
         <BrowseByCategories />
         <HowBookingWorks />
         <Guarantee />
-        <Footer className="mb-2" />
-      </div>
+      </main>
+      <Footer className="mt-0" />
     </div>
   )
 }

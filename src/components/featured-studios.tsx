@@ -86,7 +86,7 @@ const featuredStudios: Studio[] = [
 
 function StudioCard({ studio }: { studio: Studio }) {
   return (
-    <article className="group flex flex-col overflow-hidden rounded-2xl bg-white ring-1 ring-zinc-900/10 transition-shadow hover:shadow-lg dark:bg-zinc-900 dark:ring-white/10">
+    <article     className="group flex flex-col overflow-hidden rounded-2xl bg-white ring-1 ring-zinc-900/10 transition-shadow hover:shadow-lg dark:bg-zinc-900 dark:ring-white/10">
       <div className="relative aspect-[16/11] overflow-hidden">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
@@ -103,7 +103,7 @@ function StudioCard({ studio }: { studio: Studio }) {
         <button
           type="button"
           aria-label={`Save ${studio.name}`}
-          className="absolute top-3 right-3 flex size-9 items-center justify-center rounded-full bg-white text-zinc-700 shadow-sm transition-colors hover:text-red-500 dark:bg-zinc-100 dark:text-zinc-300"
+          className="absolute top-3 right-3 flex size-9 items-center justify-center rounded-full bg-white text-zinc-700 shadow-sm transition-colors hover:text-red-500 dark:bg-zinc-900 dark:text-zinc-200"
         >
           <Heart className="size-4" aria-hidden />
         </button>
@@ -154,7 +154,7 @@ export function FeaturedStudios({ className }: { className?: string }) {
     <section
       id="explore"
       className={cn(
-        "rounded-[20px] border border-zinc-900/5 bg-[#f7f5f0] px-4 py-8 sm:rounded-[24px] sm:px-6 sm:py-10 md:rounded-[28px] md:px-8 md:py-12 dark:border-white/10 dark:bg-zinc-900",
+        "rounded-[20px] border border-zinc-900/5 bg-[#f7f5f0] px-4 py-8 sm:rounded-[24px] sm:px-6 sm:py-10 md:rounded-[28px] md:px-8 md:py-12 dark:border-white/10 dark:bg-zinc-950",
         className
       )}
       aria-labelledby="featured-studios-heading"

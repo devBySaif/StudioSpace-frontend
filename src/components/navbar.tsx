@@ -46,9 +46,14 @@ export function Navbar({ className }: { className?: string }) {
   }, [menuOpen])
 
   return (
-    <header className={cn("static z-50 w-full", className)}>
+    <header
+      className={cn(
+        "sticky top-0 z-50 w-full bg-[#f7f5f0] dark:bg-zinc-900",
+        className
+      )}
+    >
       <div className="relative">
-        <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-3 rounded-full border border-zinc-900/10 bg-[#f7f5f0] px-3 shadow-lg sm:h-16 sm:gap-6 sm:px-5 dark:border-white/10 dark:bg-zinc-900">
+        <div className="flex h-14 w-full items-center justify-between gap-3 border-b border-zinc-900/10 px-3 sm:h-16 sm:gap-6 sm:px-5 md:px-8 dark:border-white/10">
           <a
             href="#"
             className="flex min-w-0 shrink items-center gap-2 sm:gap-2.5"
@@ -133,7 +138,7 @@ export function Navbar({ className }: { className?: string }) {
           id="mobile-menu"
           ref={menuRef}
           hidden={!menuOpen}
-          className="absolute left-0 right-0 top-[calc(100%+0.5rem)] mx-auto max-w-6xl overflow-hidden rounded-3xl border border-zinc-900/10 bg-[#f7f5f0] shadow-xl sm:rounded-[28px] lg:hidden dark:border-white/10 dark:bg-zinc-900"
+          className="absolute left-0 right-0 top-full overflow-hidden border-b border-zinc-900/10 bg-[#f7f5f0] shadow-xl lg:hidden dark:border-white/10 dark:bg-zinc-900"
         >
           <nav className="flex flex-col gap-1 p-3 sm:p-4" aria-label="Mobile">
             {links.map((link) => (

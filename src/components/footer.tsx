@@ -1,3 +1,5 @@
+"use client"
+
 import Image from "next/image"
 import { Send } from "lucide-react"
 import { cn } from "cn"
@@ -75,7 +77,7 @@ export function Footer({ className }: { className?: string }) {
   return (
     <footer
       className={cn(
-        "mt-2 rounded-[20px] bg-[#1b3a2b] px-5 py-10 text-[#f7f5f0] sm:rounded-[24px] sm:px-8 sm:py-12 md:rounded-[28px]",
+        "mt-2 w-full bg-[#1b3a2b] px-5 py-10 text-[#f7f5f0] sm:px-8 sm:py-12",
         className
       )}
     >

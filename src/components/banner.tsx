@@ -61,7 +61,7 @@ export function Banner({ className }: { className?: string }) {
   return (
     <section
       className={cn(
-        "relative isolate overflow-hidden rounded-[20px] bg-zinc-900 sm:rounded-[24px] md:rounded-[28px]",
+        "relative isolate w-full overflow-hidden rounded-none bg-zinc-900",
         className
       )}
       aria-roledescription="carousel"

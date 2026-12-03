@@ -37,7 +37,7 @@ export function Guarantee({ className }: { className?: string }) {
         <div className="absolute inset-0 bg-black/20" aria-hidden />
       </div>
 
-      <div className="flex flex-col justify-center rounded-[20px] border border-zinc-900/5 bg-[#f7f5f0] px-5 py-8 sm:rounded-[24px] sm:px-8 sm:py-10 lg:rounded-[28px] dark:border-white/10 dark:bg-zinc-900">
+      <div className="flex flex-col justify-center rounded-[20px] border border-zinc-900/5 bg-[#f7f5f0] px-5 py-8 sm:rounded-[24px] sm:px-8 sm:py-10 lg:rounded-[28px] dark:border-white/10 dark:bg-zinc-950">
         <h2
           id="guarantee-heading"
           className="max-w-md font-serif text-2xl font-semibold tracking-tight text-zinc-900 sm:text-3xl dark:text-white"
