@@ -89,6 +89,7 @@ export function Banner({ className }: { className?: string }) {
 
         <div className="mt-6 flex w-full flex-col items-stretch justify-center gap-3 sm:mt-8 sm:w-auto sm:flex-row sm:flex-wrap sm:items-center">
           <Button
+            render={<a href="/studios" />}
             className="gap-2 rounded-full bg-[#1b3a2b] px-6 py-5 text-sm text-[#f7f5f0] hover:bg-[#1b3a2b]/90 sm:py-6 sm:text-base md:px-7"
             size="lg"
           >
@@ -96,6 +97,7 @@ export function Banner({ className }: { className?: string }) {
             <ArrowRight className="size-4" aria-hidden />
           </Button>
           <Button
+            render={<a href="/add-studio" />}
             variant="outline"
             className="rounded-full border-transparent bg-white px-6 py-5 text-sm text-zinc-900 hover:bg-white/90 hover:text-zinc-900 sm:py-6 sm:text-base md:px-7"
             size="lg"

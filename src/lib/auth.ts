@@ -20,8 +20,10 @@ if (process.env.NODE_ENV !== "production") {
   globalForMongo.betterAuthMongoClient = mongoClient
 }
 
+export const database = mongoClient.db("StudioSpace")
+
 export const auth = betterAuth({
-  database: mongodbAdapter(mongoClient.db("StudioSpace"), {
+  database: mongodbAdapter(database, {
     client: mongoClient,
     usePlural: false,
   }),

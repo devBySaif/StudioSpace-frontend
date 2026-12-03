@@ -3,6 +3,7 @@ import Link from "next/link"
 import { ArrowRight, Building2, CalendarDays, Plus } from "lucide-react"
 
 import { ProtectedPageShell } from "@/components/protected-page-shell"
+import { LoadingSpinner } from "@/components/loading-spinner"
 import { requireUser } from "@/lib/require-user"
 
 const dashboardLinks = [
@@ -28,18 +29,18 @@ const dashboardLinks = [
 
 export default function DashboardPage() {
   return (
-    <Suspense
-      fallback={
-        <ProtectedPageShell
-          title="Dashboard"
-          description="Loading your dashboard..."
-        >
-          <p className="text-sm text-zinc-600">Please wait.</p>
-        </ProtectedPageShell>
-      }
+    <ProtectedPageShell
+      title="Dashboard"
+      description="Manage your studio listings and bookings from one place."
     >
-      <AuthenticatedDashboardPage />
-    </Suspense>
+      <Suspense
+        fallback={
+          <LoadingSpinner label="Loading your dashboard..." className="min-h-48" />
+        }
+      >
+        <AuthenticatedDashboardPage />
+      </Suspense>
+    </ProtectedPageShell>
   )
 }
 
@@ -47,10 +48,10 @@ async function AuthenticatedDashboardPage() {
   const user = await requireUser("/dashboard")
 
   return (
-    <ProtectedPageShell
-      title={`Welcome, ${user.name}`}
-      description="Manage your studio listings and bookings from one place."
-    >
+    <>
+      <p className="mb-5 text-lg font-medium text-zinc-800">
+        Welcome, {user.name}
+      </p>
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {dashboardLinks.map(({ title, description, href, icon: Icon }) => (
           <Link
@@ -68,6 +69,6 @@ async function AuthenticatedDashboardPage() {
           </Link>
         ))}
       </div>
-    </ProtectedPageShell>
+    </>
   )
 }

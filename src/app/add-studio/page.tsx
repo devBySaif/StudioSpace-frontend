@@ -2,6 +2,9 @@ import type { Metadata } from "next"
 import { Suspense } from "react"
 
 import { AddStudioForm } from "@/components/add-studio-form"
+import { Footer } from "@/components/footer"
+import { LoadingSpinner } from "@/components/loading-spinner"
+import { Navbar } from "@/components/navbar"
 import { requireUser } from "@/lib/require-user"
 
 export const metadata: Metadata = {
@@ -11,15 +14,22 @@ export const metadata: Metadata = {
 
 export default function AddStudioPage() {
   return (
-    <Suspense
-      fallback={
-        <main className="mx-auto w-full max-w-2xl px-4 py-10 sm:px-6">
-          <p className="text-sm text-zinc-600">Loading studio form...</p>
-        </main>
-      }
-    >
-      <AuthenticatedAddStudioPage />
-    </Suspense>
+    <div className="flex min-h-screen flex-col bg-[#faf8f4] text-[#24251f]">
+      <Navbar />
+      <Suspense
+        fallback={
+          <main className="mx-auto w-full max-w-2xl flex-1 px-4 py-10 sm:px-6">
+            <LoadingSpinner
+              label="Loading studio form..."
+              className="min-h-[40vh]"
+            />
+          </main>
+        }
+      >
+        <AuthenticatedAddStudioPage />
+      </Suspense>
+      <Footer className="mt-0" />
+    </div>
   )
 }
 

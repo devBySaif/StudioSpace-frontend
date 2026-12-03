@@ -1,5 +1,6 @@
 import { Suspense } from "react"
 
+import { LoadingSpinner } from "@/components/loading-spinner"
 import { ProtectedPageShell } from "@/components/protected-page-shell"
 import { requireUser } from "@/lib/require-user"
 
@@ -9,18 +10,18 @@ export default async function NewBookingPage({
   searchParams,
 }: PageProps<"/bookings/new">) {
   return (
-    <Suspense
-      fallback={
-        <ProtectedPageShell
-          title="Book a Studio"
-          description="Loading your booking..."
-        >
-          <p className="text-sm text-zinc-600">Please wait.</p>
-        </ProtectedPageShell>
-      }
+    <ProtectedPageShell
+      title="Book a Studio"
+      description="You’re signed in and can continue with your booking."
     >
-      <AuthenticatedNewBookingPage searchParams={searchParams} />
-    </Suspense>
+      <Suspense
+        fallback={
+          <LoadingSpinner label="Loading your booking..." className="min-h-48" />
+        }
+      >
+        <AuthenticatedNewBookingPage searchParams={searchParams} />
+      </Suspense>
+    </ProtectedPageShell>
   )
 }
 
@@ -38,18 +39,13 @@ async function AuthenticatedNewBookingPage({
   await requireUser(callbackURL)
 
   return (
-    <ProtectedPageShell
-      title="Book a Studio"
-      description="You’re signed in and can continue with your booking."
-    >
-      <div className="rounded-xl border border-zinc-200 bg-white p-6">
-        {studio && (
-          <p className="text-sm text-zinc-600">Selected studio: {studio}</p>
-        )}
-        <p className="mt-2 text-sm text-zinc-600">
-          The booking flow is not connected yet.
-        </p>
-      </div>
-    </ProtectedPageShell>
+    <div className="rounded-xl border border-zinc-200 bg-white p-6">
+      {studio && (
+        <p className="text-sm text-zinc-600">Selected studio: {studio}</p>
+      )}
+      <p className="mt-2 text-sm text-zinc-600">
+        The booking flow is not connected yet.
+      </p>
+    </div>
   )
 }

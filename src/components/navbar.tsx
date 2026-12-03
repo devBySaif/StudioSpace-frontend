@@ -36,7 +36,7 @@ import { authClient } from "@/lib/auth-client"
 
 const links: { label: string; href: string; active?: boolean }[] = [
   { label: "Home", href: "/", active: true },
-  { label: "Explore Studios", href: "/#explore" },
+  { label: "Explore Studios", href: "/studios" },
   { label: "How It Works", href: "/#how-it-works" },
   { label: "About Us", href: "/#about" },
 ]
@@ -202,7 +202,7 @@ export function Navbar({ className }: { className?: string }) {
             aria-label="Primary"
           >
             {links.map((link) => (
-              <a
+              <Link
                 key={link.label}
                 href={link.href}
                 className={cn(
@@ -212,7 +212,7 @@ export function Navbar({ className }: { className?: string }) {
                 )}
               >
                 {link.label}
-              </a>
+              </Link>
             ))}
           </nav>
 
@@ -282,7 +282,7 @@ export function Navbar({ className }: { className?: string }) {
         >
           <nav className="flex flex-col gap-1 p-3 sm:p-4" aria-label="Mobile">
             {links.map((link) => (
-              <a
+              <Link
                 key={link.label}
                 href={link.href}
                 onClick={() => setMenuOpen(false)}
@@ -293,7 +293,7 @@ export function Navbar({ className }: { className?: string }) {
                 )}
               >
                 {link.label}
-              </a>
+              </Link>
             ))}
           </nav>
 

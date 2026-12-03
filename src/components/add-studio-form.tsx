@@ -1,10 +1,10 @@
 "use client"
 
 import Link from "next/link"
+import { useRouter } from "next/navigation"
 import { useState, type FormEvent } from "react"
 
-import { Footer } from "@/components/footer"
-import { Navbar } from "@/components/navbar"
+import { STUDIO_CATEGORIES } from "@/lib/studio-categories"
 
 const fieldClassName =
   "h-10 w-full rounded-lg border border-[#eee9e1] bg-[#faf8f4] px-3 text-sm text-[#292820] outline-none transition focus:border-[#536047] focus:ring-2 focus:ring-[#536047]/15 placeholder:text-[#99958e]"
@@ -15,19 +15,54 @@ type AddStudioFormProps = {
 }
 
 export function AddStudioForm({ hostName, hostEmail }: AddStudioFormProps) {
+  const router = useRouter()
   const [notice, setNotice] = useState("")
+  const [isSubmitting, setIsSubmitting] = useState(false)
 
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    setNotice(
-      "Publishing isn't connected yet. Your studio details haven't been sent."
-    )
+    setNotice("")
+    setIsSubmitting(true)
+
+    const formData = new FormData(event.currentTarget)
+    const payload = {
+      title: formData.get("title"),
+      category: formData.get("category"),
+      location: formData.get("location"),
+      hourlyRate: formData.get("hourlyRate"),
+      securityDeposit: formData.get("securityDeposit"),
+      capacity: formData.get("capacity"),
+      imageUrl: formData.get("imageUrl"),
+      amenities: formData.getAll("amenities"),
+      overview: formData.get("overview"),
+    }
+
+    try {
+      const response = await fetch("/api/studios", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      })
+      const result = (await response.json()) as {
+        error?: string
+        studio?: { id: string }
+      }
+
+      if (!response.ok || !result.studio?.id) {
+        setNotice(result.error ?? "Unable to publish this studio.")
+        return
+      }
+
+      router.push(`/studios/${result.studio.id}`)
+      router.refresh()
+    } catch {
+      setNotice("Could not reach the server. Please try again.")
+    } finally {
+      setIsSubmitting(false)
+    }
   }
 
   return (
-    <div className="flex min-h-screen flex-col bg-[#faf8f4] text-[#24251f]">
-      <Navbar />
-
       <main className="mx-auto w-full max-w-2xl flex-1 px-4 pb-10 pt-8 sm:px-6 sm:pt-10">
         <div className="mb-6">
           <h1 className="font-serif text-3xl font-semibold leading-tight tracking-tight text-[#151a15] sm:text-4xl">
@@ -61,12 +96,9 @@ export function AddStudioForm({ hostName, hostEmail }: AddStudioFormProps) {
                   defaultValue="Photo Studio"
                   className={`${fieldClassName} mt-2`}
                 >
-                  <option>Photo Studio</option>
-                  <option>Podcast Room</option>
-                  <option>Music Studio</option>
-                  <option>Film Set</option>
-                  <option>Dance Studio</option>
-                  <option>Art Workshop</option>
+                  {STUDIO_CATEGORIES.map((category) => (
+                    <option key={category}>{category}</option>
+                  ))}
                 </select>
               </label>
               <label className="block text-sm font-medium text-[#383a32]">
@@ -192,15 +224,16 @@ export function AddStudioForm({ hostName, hostEmail }: AddStudioFormProps) {
             </Link>
             <button
               type="submit"
+              disabled={isSubmitting}
               className="inline-flex h-10 items-center justify-center rounded-full bg-[#1b3a2b] px-5 text-sm font-semibold text-[#f7f5f0] transition-colors hover:bg-[#1b3a2b]/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1b3a2b]"
             >
-              Publish Studio
+              {isSubmitting ? "Publishing..." : "Publish Studio"}
             </button>
           </div>
 
           {notice && (
             <p
-              role="status"
+              role="alert"
               className="mt-4 rounded-lg bg-[#f7f5f0] px-4 py-3 text-sm text-[#59644d]"
             >
               {notice}
@@ -208,8 +241,5 @@ export function AddStudioForm({ hostName, hostEmail }: AddStudioFormProps) {
           )}
         </form>
       </main>
-
-      <Footer className="mt-0" />
-    </div>
   )
 }
