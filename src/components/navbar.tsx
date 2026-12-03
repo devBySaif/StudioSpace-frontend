@@ -7,7 +7,7 @@ import { Menu, Moon, Sun, X } from "lucide-react"
 import { cn } from "cn"
 
 const links: { label: string; href: string; active?: boolean }[] = [
-  { label: "Home", href: "#", active: true },
+  { label: "Home", href: "/", active: true },
   { label: "Explore Studios", href: "#explore" },
   { label: "How It Works", href: "#how-it-works" },
   { label: "About Us", href: "#about" },
@@ -54,7 +54,7 @@ export function Navbar({ className }: { className?: string }) {
       <div className="relative">
         <div className="flex h-14 w-full items-center justify-between gap-3 border-b border-zinc-900/10 px-3 sm:h-16 sm:gap-6 sm:px-5 md:px-8 dark:border-white/10">
           <a
-            href="#"
+            href="/"
             className="flex min-w-0 shrink items-center gap-2 sm:gap-2.5"
             onClick={() => setMenuOpen(false)}
           >
