@@ -1,0 +1,162 @@
+"use client"
+
+import * as React from "react"
+import { Aperture, Menu, Moon, Sun, X } from "lucide-react"
+import { cn } from "cn"
+
+import { Button } from "@/components/ui/button"
+
+const links: { label: string; href: string; active?: boolean }[] = [
+  { label: "Home", href: "#", active: true },
+  { label: "Explore Studios", href: "#explore" },
+  { label: "How It Works", href: "#how-it-works" },
+  { label: "About Us", href: "#about" },
+]
+
+export function Navbar({ className }: { className?: string }) {
+  const [dark, setDark] = React.useState(false)
+  const [menuOpen, setMenuOpen] = React.useState(false)
+  const menuRef = React.useRef<HTMLDivElement>(null)
+
+  const toggleDark = () => {
+    const next = !dark
+    setDark(next)
+    document.documentElement.classList.toggle("dark", next)
+  }
+
+  React.useEffect(() => {
+    if (!menuOpen) return
+
+    const onPointerDown = (e: PointerEvent) => {
+      if (menuRef.current && !menuRef.current.contains(e.target as Node)) {
+        setMenuOpen(false)
+      }
+    }
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setMenuOpen(false)
+    }
+
+    document.addEventListener("pointerdown", onPointerDown)
+    document.addEventListener("keydown", onKeyDown)
+    return () => {
+      document.removeEventListener("pointerdown", onPointerDown)
+      document.removeEventListener("keydown", onKeyDown)
+    }
+  }, [menuOpen])
+
+  return (
+    <header className={cn("relative z-50 w-full", className)}>
+      <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-3 rounded-full border border-white/10 bg-[#f7f5f0] px-3 shadow-lg sm:h-16 sm:gap-6 sm:px-5 dark:bg-zinc-900">
+        <a
+          href="#"
+          className="flex min-w-0 shrink items-center gap-2 sm:gap-2.5"
+          onClick={() => setMenuOpen(false)}
+        >
+          <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-[#1b3a2b] text-[#f7f5f0] sm:size-9">
+            <Aperture className="size-4 sm:size-5" aria-hidden />
+          </span>
+          <span className="truncate font-serif text-lg font-semibold tracking-tight text-[#1b3a2b] sm:text-xl dark:text-[#f7f5f0]">
+            StudioSpace
+          </span>
+        </a>
+
+        <nav
+          className="hidden items-center gap-5 lg:flex xl:gap-8"
+          aria-label="Primary"
+        >
+          {links.map((link) => (
+            <a
+              key={link.label}
+              href={link.href}
+              className={cn(
+                "whitespace-nowrap text-sm text-zinc-700 transition-colors hover:text-zinc-950 dark:text-zinc-300 dark:hover:text-white",
+                link.active &&
+                  "font-medium text-zinc-950 underline decoration-2 underline-offset-8 dark:text-white"
+              )}
+            >
+              {link.label}
+            </a>
+          ))}
+        </nav>
+
+        <div className="flex shrink-0 items-center gap-1.5 sm:gap-2.5">
+          <button
+            type="button"
+            aria-label={dark ? "Switch to light mode" : "Switch to dark mode"}
+            onClick={toggleDark}
+            className="flex size-9 items-center justify-center rounded-full text-zinc-700 transition-colors hover:bg-zinc-900/5 hover:text-zinc-950 sm:size-10 dark:text-zinc-300 dark:hover:bg-white/10 dark:hover:text-white"
+          >
+            {dark ? <Sun className="size-4 sm:size-4.5" /> : <Moon className="size-4 sm:size-4.5" />}
+          </button>
+
+          <div className="hidden items-center gap-2 sm:flex">
+            <Button
+              variant="outline"
+              className="rounded-full border-zinc-900/15 bg-transparent px-4 text-zinc-900 hover:bg-zinc-900/5 hover:text-zinc-950 lg:px-5 dark:border-white/20 dark:text-white dark:hover:bg-white/10"
+            >
+              Login
+            </Button>
+            <Button className="rounded-full bg-[#1b3a2b] px-4 text-[#f7f5f0] hover:bg-[#1b3a2b]/90 lg:px-5 dark:bg-[#f7f5f0] dark:text-[#1b3a2b] dark:hover:bg-[#f7f5f0]/90">
+              Register
+            </Button>
+          </div>
+
+          <button
+            type="button"
+            aria-label={menuOpen ? "Close menu" : "Open menu"}
+            aria-expanded={menuOpen}
+            aria-controls="mobile-menu"
+            onClick={() => setMenuOpen((v) => !v)}
+            className="flex size-9 items-center justify-center rounded-full text-zinc-700 transition-colors hover:bg-zinc-900/5 hover:text-zinc-950 sm:size-10 lg:hidden dark:text-zinc-300 dark:hover:bg-white/10 dark:hover:text-white"
+          >
+            {menuOpen ? (
+              <X className="size-5" aria-hidden />
+            ) : (
+              <Menu className="size-5" aria-hidden />
+            )}
+          </button>
+        </div>
+      </div>
+
+      <div
+        id="mobile-menu"
+        ref={menuRef}
+        hidden={!menuOpen}
+        className="absolute left-0 right-0 top-[calc(100%+0.5rem)] mx-auto max-w-6xl overflow-hidden rounded-3xl border border-zinc-900/10 bg-[#f7f5f0] shadow-xl sm:rounded-[28px] lg:hidden dark:border-white/10 dark:bg-zinc-900"
+      >
+        <nav className="flex flex-col gap-1 p-3 sm:p-4" aria-label="Mobile">
+          {links.map((link) => (
+            <a
+              key={link.label}
+              href={link.href}
+              onClick={() => setMenuOpen(false)}
+              className={cn(
+                "rounded-2xl px-4 py-3 text-sm text-zinc-700 transition-colors hover:bg-zinc-900/5 hover:text-zinc-950 sm:text-base dark:text-zinc-300 dark:hover:bg-white/10 dark:hover:text-white",
+                link.active &&
+                  "bg-zinc-900/5 font-medium text-zinc-950 dark:bg-white/10 dark:text-white"
+              )}
+            >
+              {link.label}
+            </a>
+          ))}
+        </nav>
+
+        <div className="flex flex-col gap-2 border-t border-zinc-900/10 p-3 sm:flex-row sm:p-4 dark:border-white/10">
+          <Button
+            variant="outline"
+            className="flex-1 rounded-full border-zinc-900/15 bg-transparent py-6 text-zinc-900 hover:bg-zinc-900/5 hover:text-zinc-950 sm:hidden dark:border-white/20 dark:text-white dark:hover:bg-white/10"
+            onClick={() => setMenuOpen(false)}
+          >
+            Login
+          </Button>
+          <Button
+            className="flex-1 rounded-full bg-[#1b3a2b] py-6 text-[#f7f5f0] hover:bg-[#1b3a2b]/90 sm:hidden dark:bg-[#f7f5f0] dark:text-[#1b3a2b] dark:hover:bg-[#f7f5f0]/90"
+            onClick={() => setMenuOpen(false)}
+          >
+            Register
+          </Button>
+        </div>
+      </div>
+    </header>
+  )
+}
