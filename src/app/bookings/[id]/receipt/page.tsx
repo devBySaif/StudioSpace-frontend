@@ -41,7 +41,7 @@ async function BookingReceiptContent({
   }
 
   return (
-    <main className="mx-auto max-w-2xl px-4 py-10 sm:px-6 sm:py-14">
+    <main className="mx-auto max-w-2xl px-4 py-10 sm:px-6 sm:py-14 dark:text-zinc-100">
       <div className="mb-5 flex justify-end">
         <PrintReceiptButton />
       </div>

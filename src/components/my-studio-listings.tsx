@@ -141,8 +141,7 @@ export function MyStudioListings({ studios }: { studios: Studio[] }) {
                     <td className="px-4 py-3">
                       <StudioActions
                         studio={studio}
-                        isDeleting={deletingId === studio.id}
-                        onDelete={deleteStudio}
+                        onDelete={() => setStudioToDelete(studio)}
                       />
                     </td>
                   </tr>
@@ -183,8 +182,7 @@ export function MyStudioListings({ studios }: { studios: Studio[] }) {
                 <div className="mt-3 flex justify-end border-t border-[#eee9e1] pt-3">
                   <StudioActions
                     studio={studio}
-                    isDeleting={deletingId === studio.id}
-                    onDelete={deleteStudio}
+                    onDelete={() => setStudioToDelete(studio)}
                   />
                 </div>
               </article>
@@ -236,12 +234,10 @@ export function MyStudioListings({ studios }: { studios: Studio[] }) {
 
 function StudioActions({
   studio,
-  isDeleting,
   onDelete,
 }: {
   studio: Studio
-  isDeleting: boolean
-  onDelete: (studio: Studio) => void
+  onDelete: () => void
 }) {
   return (
     <div className="flex items-center justify-end gap-2">
@@ -257,9 +253,8 @@ function StudioActions({
         type="button"
         aria-label={`Delete ${studio.title}`}
         title="Delete studio"
-        disabled={isDeleting}
-        onClick={() => onDelete(studio)}
-        className="inline-flex size-9 items-center justify-center rounded-full bg-red-50 text-red-700 transition-colors hover:bg-red-100 disabled:opacity-50"
+        onClick={onDelete}
+        className="inline-flex size-9 items-center justify-center rounded-full bg-red-50 text-red-700 transition-colors hover:bg-red-100"
       >
         <Trash2 className="size-4" aria-hidden />
       </button>

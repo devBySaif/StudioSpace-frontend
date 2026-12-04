@@ -73,12 +73,12 @@ export function AboutUs({ className }: { className?: string }) {
     <section
       id="about"
       className={cn(
-        "grid min-w-0 scroll-mt-20 gap-3 py-3 sm:gap-5 sm:py-6 lg:grid-cols-2",
+        "grid w-full max-w-full min-w-0 grid-cols-1 scroll-mt-20 gap-3 overflow-x-clip py-3 sm:gap-5 sm:py-6 lg:grid-cols-2",
         className
       )}
       aria-labelledby="about-heading"
     >
-      <div className="relative min-h-[220px] overflow-hidden rounded-[20px] bg-zinc-900 sm:min-h-[320px] sm:rounded-[24px] lg:min-h-[380px]">
+      <div className="relative w-full min-w-0 min-h-[220px] overflow-hidden rounded-[20px] bg-zinc-900 sm:min-h-[320px] sm:rounded-[24px] lg:min-h-[380px]">
         <Image
           src="/about-recording-studio.png"
           alt="Warmly lit music recording studio with a mixing console"
@@ -88,7 +88,7 @@ export function AboutUs({ className }: { className?: string }) {
         />
       </div>
 
-      <div className="flex min-w-0 flex-col justify-center rounded-[20px] border border-zinc-900/5 bg-[#f7f5f0] px-4 py-5 sm:rounded-[24px] sm:px-8 sm:py-7 dark:border-white/10 dark:bg-zinc-950">
+      <div className="flex w-full min-w-0 max-w-full flex-col justify-center overflow-hidden rounded-[20px] border border-zinc-900/5 bg-[#f7f5f0] px-4 py-5 sm:rounded-[24px] sm:px-8 sm:py-7 dark:border-white/10 dark:bg-zinc-950">
         <p className="text-xs font-semibold tracking-[0.18em] text-[#59644d] uppercase dark:text-[#d3dfc5]">
           About StudioSpace
         </p>

@@ -19,7 +19,7 @@ export default function StudiosPage({
   searchParams,
 }: PageProps<"/studios">) {
   return (
-    <div className="flex min-h-screen flex-col bg-[#faf8f4] text-[#24251f]">
+    <div className="flex min-h-screen flex-col bg-[#faf8f4] text-[#24251f] dark:bg-zinc-950 dark:text-zinc-100">
       <Navbar />
       <main className="mx-auto w-full max-w-7xl flex-1 px-3 py-5 sm:px-5 sm:py-7 lg:px-7">
         <section className="flex flex-col items-center justify-between gap-5 rounded-2xl border border-[#eee9e1] bg-[#f2efe8] p-5 sm:flex-row sm:p-8">

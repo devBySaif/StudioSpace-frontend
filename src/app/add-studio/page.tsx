@@ -20,7 +20,7 @@ export default function AddStudioPage({
   searchParams,
 }: PageProps<"/add-studio">) {
   return (
-    <div className="flex min-h-screen flex-col bg-[#faf8f4] text-[#24251f]">
+    <div className="flex min-h-screen flex-col bg-[#faf8f4] text-[#24251f] dark:bg-zinc-950 dark:text-zinc-100">
       <Navbar />
       <Suspense
         fallback={

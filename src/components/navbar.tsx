@@ -177,7 +177,12 @@ function NavbarContent({ className }: { className?: string }) {
     const next = !dark
     setDark(next)
     document.documentElement.classList.toggle("dark", next)
+    localStorage.setItem("studiospace-theme", next ? "dark" : "light")
   }
+
+  React.useEffect(() => {
+    setDark(document.documentElement.classList.contains("dark"))
+  }, [])
 
   React.useEffect(() => {
     const syncHash = () => setActiveHash(window.location.hash)

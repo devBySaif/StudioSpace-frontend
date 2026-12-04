@@ -133,6 +133,62 @@
   }
 }
 
+/* Shared StudioSpace surfaces use a small custom palette. These mappings make
+   that palette respond consistently to the site-wide .dark theme on every route. */
+.dark .bg-white {
+  background-color: #1a1d1a;
+}
+
+.dark .bg-\[\#faf8f4\],
+.dark .bg-\[\#f7f5f0\],
+.dark .bg-\[\#f2efe8\] {
+  background-color: #101310;
+}
+
+.dark .border-\[\#eee9e1\],
+.dark .border-\[\#e8e5de\],
+.dark .border-\[\#e7e4dc\],
+.dark .border-\[\#d9d6ce\] {
+  border-color: rgb(255 255 255 / 14%);
+}
+
+.dark .text-\[\#24251f\],
+.dark .text-\[\#292820\],
+.dark .text-\[\#383a32\],
+.dark .text-\[\#3b3d35\],
+.dark .text-\[\#41423c\],
+.dark .text-\[\#45463e\] {
+  color: #f4f4ef;
+}
+
+.dark .text-\[\#69675f\],
+.dark .text-\[\#62635b\],
+.dark .text-\[\#73736c\] {
+  color: #b9bcb5;
+}
+
+.dark .text-zinc-900,
+.dark .text-zinc-800 {
+  color: #f4f4ef;
+}
+
+.dark .text-zinc-700,
+.dark .text-zinc-600,
+.dark .text-zinc-500 {
+  color: #b9bcb5;
+}
+
+.dark .border-zinc-200,
+.dark .border-zinc-300 {
+  border-color: rgb(255 255 255 / 14%);
+}
+
+.dark input,
+.dark select,
+.dark textarea {
+  color-scheme: dark;
+}
+
 .scroll-reveal {
   transition: transform 1250ms cubic-bezier(0.16, 1, 0.3, 1);
 }

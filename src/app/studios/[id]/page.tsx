@@ -17,7 +17,7 @@ export default function StudioDetailPage({
   params,
 }: PageProps<"/studios/[id]">) {
   return (
-    <div className="flex min-h-screen flex-col bg-[#faf8f4] text-[#24251f]">
+    <div className="flex min-h-screen flex-col bg-[#faf8f4] text-[#24251f] dark:bg-zinc-950 dark:text-zinc-100">
       <Navbar />
       <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-6 sm:px-6 sm:py-8">
         <Suspense
