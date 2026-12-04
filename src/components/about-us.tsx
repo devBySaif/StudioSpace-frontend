@@ -73,12 +73,12 @@ export function AboutUs({ className }: { className?: string }) {
     <section
       id="about"
       className={cn(
-        "grid scroll-mt-20 gap-4 py-4 sm:gap-5 sm:py-6 lg:grid-cols-2",
+        "grid min-w-0 scroll-mt-20 gap-3 py-3 sm:gap-5 sm:py-6 lg:grid-cols-2",
         className
       )}
       aria-labelledby="about-heading"
     >
-      <div className="relative min-h-[240px] overflow-hidden rounded-[20px] bg-zinc-900 sm:min-h-[320px] sm:rounded-[24px] lg:min-h-[380px]">
+      <div className="relative min-h-[220px] overflow-hidden rounded-[20px] bg-zinc-900 sm:min-h-[320px] sm:rounded-[24px] lg:min-h-[380px]">
         <Image
           src="/about-recording-studio.png"
           alt="Warmly lit music recording studio with a mixing console"
@@ -88,13 +88,13 @@ export function AboutUs({ className }: { className?: string }) {
         />
       </div>
 
-      <div className="flex flex-col justify-center rounded-[20px] border border-zinc-900/5 bg-[#f7f5f0] px-5 py-6 sm:rounded-[24px] sm:px-8 sm:py-7 dark:border-white/10 dark:bg-zinc-950">
+      <div className="flex min-w-0 flex-col justify-center rounded-[20px] border border-zinc-900/5 bg-[#f7f5f0] px-4 py-5 sm:rounded-[24px] sm:px-8 sm:py-7 dark:border-white/10 dark:bg-zinc-950">
         <p className="text-xs font-semibold tracking-[0.18em] text-[#59644d] uppercase dark:text-[#d3dfc5]">
           About StudioSpace
         </p>
         <h2
           id="about-heading"
-          className="mt-2 max-w-xl font-serif text-3xl leading-tight font-semibold tracking-tight text-zinc-900 sm:text-4xl dark:text-white"
+          className="mt-2 max-w-xl font-serif text-2xl leading-tight font-semibold tracking-tight text-zinc-900 sm:text-4xl dark:text-white"
         >
           Creative spaces for ideas that deserve room to grow.
         </h2>
@@ -136,14 +136,14 @@ export function AboutUs({ className }: { className?: string }) {
       </div>
 
       <div className="col-span-full" aria-labelledby="creator-reviews-heading">
-        <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
+        <div className="mb-4 flex flex-col items-start justify-between gap-3 sm:flex-row sm:flex-wrap sm:items-end">
           <div>
             <p className="text-xs font-semibold tracking-[0.18em] text-[#59644d] uppercase dark:text-[#d3dfc5]">
               Creator reviews
             </p>
             <h3
               id="creator-reviews-heading"
-              className="mt-1 font-serif text-2xl font-semibold tracking-tight text-zinc-900 sm:text-3xl dark:text-white"
+              className="mt-1 font-serif text-xl font-semibold tracking-tight text-zinc-900 sm:text-3xl dark:text-white"
             >
               Notes from the creative community
             </h3>
@@ -153,18 +153,18 @@ export function AboutUs({ className }: { className?: string }) {
           </span>
         </div>
 
-        <div className="review-marquee my-6 overflow-hidden sm:my-8">
+        <div className="review-marquee my-4 w-full overflow-hidden sm:my-8">
           <div className="review-marquee-track flex w-max">
             {[false, true].map((isDuplicate) => (
               <div
                 key={String(isDuplicate)}
                 aria-hidden={isDuplicate}
-                className={`flex shrink-0 gap-4 pr-4${isDuplicate ? " review-marquee-copy" : ""}`}
+                className={`flex shrink-0 gap-3 pr-3 sm:gap-4 sm:pr-4${isDuplicate ? " review-marquee-copy" : ""}`}
               >
                 {reviews.map((review) => (
                   <article
                     key={review.name}
-                    className="flex w-[82vw] max-w-[21rem] flex-col rounded-2xl border border-zinc-900/10 bg-white p-5 shadow-sm dark:border-white/10 dark:bg-zinc-900"
+                    className="flex w-[min(86vw,20rem)] shrink-0 flex-col rounded-2xl border border-zinc-900/10 bg-white p-4 shadow-sm sm:w-[21rem] sm:p-5 dark:border-white/10 dark:bg-zinc-900"
                   >
                     <div className="flex items-center gap-1">
                       <span className="sr-only">5 out of 5 stars</span>

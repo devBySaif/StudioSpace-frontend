@@ -199,18 +199,23 @@ export function MyStudioListings({ studios }: { studios: Studio[] }) {
           if (!open && deletingId === null) setStudioToDelete(null)
         }}
       >
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>Delete this studio?</AlertDialogTitle>
+        <AlertDialogContent className="gap-0 overflow-hidden rounded-3xl p-0 sm:max-w-xl">
+          <AlertDialogHeader className="place-items-start p-6 text-left">
+            <AlertDialogTitle className="text-xl">
+              Delete this studio?
+            </AlertDialogTitle>
             <AlertDialogDescription>
               {studioToDelete
                 ? `"${studioToDelete.title}" will be permanently removed. This action cannot be undone.`
                 : "This studio will be permanently removed."}
             </AlertDialogDescription>
           </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel disabled={deletingId !== null}>
-              Keep Studio
+          <AlertDialogFooter className="-mx-0 -mb-0 rounded-none px-6 py-4">
+            <AlertDialogCancel
+              disabled={deletingId !== null}
+              className="h-11 rounded-xl px-5"
+            >
+              Cancel
             </AlertDialogCancel>
             <AlertDialogAction
               type="button"
@@ -218,9 +223,9 @@ export function MyStudioListings({ studios }: { studios: Studio[] }) {
               onClick={() => {
                 if (studioToDelete) void deleteStudio(studioToDelete)
               }}
-              className="bg-red-600 text-white hover:bg-red-700"
+              className="h-11 rounded-xl bg-red-600 px-5 text-white hover:bg-red-700"
             >
-              {deletingId !== null ? "Deleting..." : "Delete Studio"}
+              {deletingId !== null ? "Deleting..." : "Delete"}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
