@@ -1,36 +1,151 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# StudioSpace
 
-## Getting Started
+StudioSpace is a creative studio booking platform where users can discover studios, create listings, manage their own studio posts, and book available creative spaces.
 
-First, run the development server:
+## Live Website
+
+[Visit StudioSpace](YOUR_LIVE_LINK_HERE)
+
+## Features
+
+- User registration and login with Better Auth
+- Google sign-in support
+- Browse creative studios by category
+- Search studios by name, location, or category
+- Filter studios by price range
+- View detailed studio information
+- Add a new studio listing
+- Update existing studio listings
+- Delete studio listings with a confirmation dialog
+- Create studio bookings
+- View and cancel bookings
+- Booking receipt page
+- Responsive design for mobile, tablet, and desktop
+- Light and dark mode support
+- Form validation using Zod
+- MongoDB database integration
+
+## Technologies Used
+
+- Next.js
+- React
+- TypeScript
+- Tailwind CSS
+- Shadcn UI
+- Better Auth
+- MongoDB
+- Express.js
+- Vercel
+- Zod
+
+## Dependencies
+
+### Frontend
+
+- `next`
+- `react`
+- `typescript`
+- `better-auth`
+- `mongodb`
+- `zod`
+- `lucide-react`
+- `@base-ui/react`
+- `tailwindcss`
+
+### Backend
+
+- `express`
+- `mongodb`
+- `jose`
+- `cors`
+- `dotenv`
+
+## Installation and Setup
+
+### Clone the repository
+
+```bash
+git clone YOUR_REPOSITORY_LINK_HERE
+```
+
+### Go to the frontend folder
+
+```bash
+cd frontend
+```
+
+### Install frontend dependencies
+
+```bash
+npm install
+```
+
+### Create a `.env` file inside the frontend folder
+
+```env
+MONGODB_URI=your_mongodb_connection_string
+STUDIO_API_SECRET=your_shared_api_secret
+BACKEND_API_URL=your_backend_url
+BETTER_AUTH_URL=your_frontend_url
+BETTER_AUTH_SECRET=your_better_auth_secret
+BETTER_AUTH_GOOGLE_CLIENT_ID=your_google_client_id
+BETTER_AUTH_GOOGLE_CLIENT_SECRET=your_google_client_secret
+```
+
+### Run the frontend application
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+The frontend will run at:
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```text
+http://localhost:3000
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Backend Setup
 
-## Learn More
+### Go to the backend folder
 
-To learn more about Next.js, take a look at the following resources:
+```bash
+cd Backend
+```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+### Install backend dependencies
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+```bash
+npm install
+```
 
-## Deploy on Vercel
+### Create a `.env` file inside the backend folder
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+```env
+MONGODB_URI=your_mongodb_connection_string
+STUDIO_API_SECRET=your_shared_api_secret
+CLIENT_URL=http://localhost:3000
+```
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+### Run the backend
+
+```bash
+node index.js
+```
+
+The backend will run at:
+
+```text
+http://localhost:8000
+```
+
+## Environment Variable Notes
+
+- `MONGODB_URI` must point to your MongoDB Atlas database.
+- `STUDIO_API_SECRET` must be the same in both frontend and backend.
+- `BACKEND_API_URL` should contain the deployed backend URL.
+- `BETTER_AUTH_URL` should contain the deployed frontend URL.
+- Never upload `.env` files to GitHub.
+
+## Author
+
+Developed by Dev Bysaif.
