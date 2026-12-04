@@ -4,7 +4,7 @@ StudioSpace is a creative studio booking platform where users can discover studi
 
 ## Live Website
 
-[Visit StudioSpace](YOUR_LIVE_LINK_HERE)
+[Visit StudioSpace](https://studiospace-henna.vercel.app/)
 
 ## Features
 
