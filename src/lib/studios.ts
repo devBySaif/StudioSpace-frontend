@@ -2,7 +2,6 @@ import { ObjectId, type WithId } from "mongodb"
 import { connection } from "next/server"
 
 import { database } from "@/lib/auth"
-import { getStudioCategoryImage } from "@/lib/studio-categories"
 
 export const STUDIOS_COLLECTION = "studios"
 
@@ -36,8 +35,7 @@ function toStudio(document: WithId<StudioDocument>): Studio {
     hourlyRate: document.hourlyRate,
     securityDeposit: document.securityDeposit,
     capacity: document.capacity,
-    imageUrl:
-      document.imageUrl || getStudioCategoryImage(document.category),
+    imageUrl: document.imageUrl ?? "",
     amenities: document.amenities,
     overview: document.overview,
     hostUserId: document.hostUserId,

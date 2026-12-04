@@ -3,6 +3,7 @@
 import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { useState, type FormEvent } from "react"
+import { z } from "zod"
 
 import { toast } from "@/components/ui/toast"
 import { STUDIO_CATEGORIES } from "@/lib/studio-categories"
@@ -10,6 +11,27 @@ import type { Studio } from "@/lib/studios"
 
 const fieldClassName =
   "h-10 w-full rounded-lg border border-[#eee9e1] bg-[#faf8f4] px-3 text-sm text-[#292820] outline-none transition focus:border-[#536047] focus:ring-2 focus:ring-[#536047]/15 placeholder:text-[#99958e]"
+
+const studioSchema = z.object({
+  title: z.string().trim().min(1, "Studio title is required.").max(120),
+  category: z.enum(STUDIO_CATEGORIES),
+  location: z.string().trim().min(1, "Location is required.").max(180),
+  hourlyRate: z.coerce.number().int("Hourly rate must be a whole number.").min(1),
+  securityDeposit: z.coerce
+    .number()
+    .int("Security deposit must be a whole number.")
+    .min(0),
+  capacity: z.coerce.number().int("Capacity must be a whole number.").min(1),
+  imageUrl: z
+    .string()
+    .trim()
+    .refine(
+      (value) => !value || /^https?:\/\//i.test(value),
+      "Image URL must start with http:// or https://.",
+    ),
+  amenities: z.array(z.string()).max(30),
+  overview: z.string().trim().max(5000),
+})
 
 type AddStudioFormProps = {
   hostName: string
@@ -44,13 +66,24 @@ export function AddStudioForm({
       overview: formData.get("overview"),
     }
 
+    const validation = studioSchema.safeParse(payload)
+    if (!validation.success) {
+      toast.add({
+        type: "error",
+        title: "Check the studio details",
+        description: validation.error.issues[0]?.message ?? "Please check the form.",
+      })
+      setIsSubmitting(false)
+      return
+    }
+
     try {
       const response = await fetch(
         studio ? `/api/studios/${encodeURIComponent(studio.id)}` : "/api/studios",
         {
         method: studio ? "PATCH" : "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload),
+        body: JSON.stringify(validation.data),
         },
       )
       const result = (await response.json()) as {
@@ -167,6 +200,7 @@ export function AddStudioForm({
                   name="hourlyRate"
                   type="number"
                   min="1"
+                  step="1"
                   defaultValue={studio?.hourlyRate ?? ""}
                   required
                   className={`${fieldClassName} mt-2`}
@@ -178,6 +212,7 @@ export function AddStudioForm({
                   name="securityDeposit"
                   type="number"
                   min="0"
+                  step="1"
                   defaultValue={studio?.securityDeposit ?? ""}
                   required
                   className={`${fieldClassName} mt-2`}
@@ -192,6 +227,7 @@ export function AddStudioForm({
                   name="capacity"
                   type="number"
                   min="1"
+                  step="1"
                   defaultValue={studio?.capacity ?? ""}
                   required
                   className={`${fieldClassName} mt-2`}
