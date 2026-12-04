@@ -61,6 +61,7 @@ async function AuthenticatedAddStudioPage({
 
   return (
     <AddStudioForm
+      key={studio.id}
       hostName={user.name}
       hostEmail={user.email}
       studio={studio}
